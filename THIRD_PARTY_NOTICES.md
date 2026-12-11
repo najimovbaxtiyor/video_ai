@@ -8,3 +8,5 @@
 - [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes): Apache-2.0. Vaqt atributlari g‘oyasi; renderer kodi tarqatilmaydi.
 
 README’dagi tijoriy foydalanish qaydlari model yoki uchinchi tomon materiallariga umumiy huquqiy kafolat bermaydi.
+
+HTMV, Html2Mp4, FrameForge, Navoiy TTS va Qwen3-TTS Uzbek bu relizga paketlanmagan. Tanlov sabablari [Tadqiqot V2](docs/RESEARCH_V2.md)da.

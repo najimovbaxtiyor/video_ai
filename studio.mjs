@@ -1,6 +1,8 @@
 import {intro,title,scenes} from './templates.mjs';
 import {createTimeline} from './timeline.mjs';
 import {subtitleFiles} from './captions.mjs';
+import {diskAvailable,chooseWebmFile} from './disk.mjs';
+import {encodeProject,decodeProject} from './project.mjs';
 import {safeScene,logicalSize,sceneFrame,renderVideo} from './render.mjs';
 import {hasVoiceKey,openVoiceProfile} from './profile.mjs';
 const $=id=>document.getElementById(id);
@@ -127,6 +129,8 @@ function updateLocks(){
   $('volume').disabled=working;
   $('format').disabled=working;
   $('cancel').hidden=!working;
+  $('diskExport').disabled=$('export').disabled;
+  for(const id of ['saveProject','openProject'])$(id).disabled=working||voiceBusy;
 }
 async function loadPersonalProfile(){
   if(!hasVoiceKey()||personalProfile)return;
@@ -170,26 +174,31 @@ $('mine').onclick=async()=>{
 };
 updateLocks();
 $('cancel').onclick=()=>renderJob?.abort();
-$('export').onclick=async()=>{
+async function exportVideo(directDisk=false){
   if(renderJob||voiceBusy||!personalProfile)return;
   const desc=$('exportStatus'), prog=$('progress');
   try{
-    settings();
+    const initial=settings();
     const text=narration();
     if(!$('code').value.trim())throw new Error('Avval HTML sahna yozing.');
     const code=$('code').value;
     if(code!==applied)previewScene();
     const controller=new AbortController();
     renderJob=controller;updateLocks();prog.hidden=false;prog.value=0;
+    $('exportMetrics').hidden=true;
+    // The browser picker needs the click's transient user activation. Open it before any await.
+    const fileHandle=directDisk?await chooseWebmFile('video-ai-'+initial.width+'x'+initial.height+'-'+initial.fps+'fps.webm'):null;
+    controller.signal.throwIfAborted();
+    const started=performance.now();
     $('audio').pause();pausePreview();
     desc.textContent='Baxtiyor ovozi tayyorlanmoqda…';
     await prepareVoice(text,controller.signal);
     controller.signal.throwIfAborted();
     fitDuration();
-    const config=settings();
+    const config=settings();if(fileHandle)config.format='webm';
     desc.textContent='Eksport tayyorlanmoqda… 4K eksport vaqt olishi mumkin.';
     const blob=await renderVideo({...config,code,audio:voiceBlob,gain:Number($('volume').value)/100,signal:controller.signal,
-      progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;},
+      fileHandle,progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;},
       status:message=>{desc.textContent=message;}
     });
     for(const url of [videoUrl,srtUrl,vttUrl])if(url)URL.revokeObjectURL(url);
@@ -203,13 +212,53 @@ $('export').onclick=async()=>{
     const filename='video-ai-'+config.width+'x'+config.height+'-'+config.fps+'fps';
     $('download').href=videoUrl;
     $('download').textContent='↓ '+config.format.toUpperCase()+' yuklab olish';
-    $('download').download=filename+'.'+config.format;
+    $('download').download=fileHandle?.name??filename+'.'+config.format;
     $('downloadSrt').href=srtUrl;$('downloadSrt').download=filename+'.srt';
     $('result').hidden=false;
-    desc.textContent=config.format.toUpperCase()+' video tayyor: '+config.width+' × '+config.height+' · '+config.fps+' FPS.';
+    desc.textContent=(fileHandle?'WebM diskka yozildi: ':config.format.toUpperCase()+' video tayyor: ')+config.width+' × '+config.height+' · '+config.fps+' FPS.';
+    $('exportMetrics').textContent=(blob.size/1048576).toFixed(2)+' MB · tayyorlash '+((performance.now()-started)/1000).toFixed(1)+' s';
+    $('exportMetrics').hidden=false;
     $('result').scrollIntoView({block:'nearest'});
   }catch(e){desc.textContent=e.name==='AbortError'?'Eksport to‘xtatildi.':e.message;}
   finally{renderJob=undefined;updateLocks();prog.hidden=true;}
+}
+$('export').onclick=()=>exportVideo(false);
+$('diskExport').hidden=!diskAvailable();
+$('diskExport').onclick=()=>exportVideo(true);
+const projectControls=['ratio','quality','format','fps','duration','width','height','volume'];
+const projectNumbers=new Set(['fps','duration','width','height','volume']);
+function projectSettings(){
+  return Object.fromEntries(projectControls.map(k=>[k,projectNumbers.has(k)?Number($(k).value):$(k).value]));
+}
+$('saveProject').onclick=()=>{
+  try{
+    const blob=encodeProject($('code').value,$('speech').value,projectSettings());
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='video-ai-loyiha.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    $('projectStatus').textContent='Loyiha JSON fayli saqlandi. Unda ovoz profili yo‘q.';
+  }catch(e){$('projectStatus').textContent=e.message;}
+};
+$('openProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=async()=>{
+  const file=$('projectFile').files[0];$('projectFile').value='';
+  if(!file||renderJob||voiceBusy)return;
+  try{
+    const project=await decodeProject(file);
+    if(renderJob||voiceBusy)return;
+    $('code').value=project.html;$('speech').value=project.narration;
+    for(const id of projectControls)$(id).value=project.settings[id];
+    $('template').value='';
+    $('custom').hidden=$('quality').value!=='custom';$('ratio').disabled=!$('custom').hidden;
+    $('volume').oninput();$('format').onchange();setAudio(null);
+    $('voiceStatus').textContent='Ovoz loyiha matnidan qayta yaratiladi.';
+    for(const url of [videoUrl,srtUrl,vttUrl])if(url)URL.revokeObjectURL(url);
+    videoUrl=srtUrl=vttUrl=undefined;
+    $('video').removeAttribute('src');$('video').replaceChildren();$('video').load();
+    $('result').hidden=true;$('exportMetrics').hidden=true;$('exportStatus').textContent='';
+    previewScene(true);
+    $('projectStatus').textContent='Loyiha ochildi. Sahna, ovoz matni va eksport sozlamalari tiklandi.';
+  }catch(e){$('projectStatus').textContent=e.message;}
 };
 $('format').onchange=()=>{
   $('codecInfo').textContent=$('format').value==='mp4'?'MP4 H.264 + AAC · Chrome yoki Edge':'WebM VP9/VP8 + Opus · Chrome yoki Edge';

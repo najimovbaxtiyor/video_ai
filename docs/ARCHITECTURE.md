@@ -9,6 +9,8 @@ Vercel: statik HTML, CSS va JavaScript
   └─ Kadrlar + WAV → Mediabunny/WebCodecs → WebM yoki MP4
                                           └─ zarur bo‘lsa brauzer FFmpeg → MP4
      Gap vaqtlari → SRT / pleyerdagi WebVTT
+     Ixtiyoriy WebM → StreamTarget → lokal disk
+     HTML + matn + sozlamalar ↔ loyiha JSON v1
 ```
 
 4K render, model va kodlash Vercel funksiyasida emas, brauzerda. Maxfiy profil shifrlangan holda deployda saqlanadi; kalit va asl ovoz GitHub’ga kiritilmaydi. JavaScript sahnalari hozirgi iframe’da ishga tushmaydi. Bu foydalanuvchi kodini asosiy sayt va shaxsiy kalitdan ajratadi.
@@ -29,3 +31,5 @@ Vercel: statik HTML, CSS va JavaScript
 ### Keyingi lokal variant uchun mezon
 
 Vercel sahifasidan himoyasiz localhost portini chaqirish o‘rniga Python worker va muharrirni bir lokal manzilda ishlatish ma’qul. HTML/JS render muhiti maxfiy fayllar va xizmatlardan ajratiladi. Faqat ishlaydigan HyperFrames CLI flaglari, resurs chegaralari va Windows sinovi tasdiqlangach, lokal yo‘lni asosiy qo‘llanmaga qo‘shamiz. Shaxsiy ovoz uchun yangi model sinovi alohida olib boriladi; muvaffaqiyatsiz bo‘lsa boshqa ovozga yashirin almashmaydi.
+
+[Tadqiqot V2](RESEARCH_V2.md): oqimli yozish, umumiy loyiha formati va lokal renderer uchun keyingi mezonlar.

@@ -11,6 +11,12 @@ HTML va CSS sahnasidan **Baxtiyor ovozida** MP4 yoki WebM video tayyorlaydigan s
 5. **Video yaratish**ni bosing. Ovoz tayyorlanib, HTML sahna kadrma-kadr yig‘iladi. Agar ovoz tanlangan vaqtdan uzun bo‘lsa, u kesilmasligi uchun video davomiyligi uzayadi.
 6. **Tayyor video** bo‘limida natijani ko‘ring. **Video yuklab olish** orqali faylni saqlang. **SRT subtitr** tugmasi o‘qilgan gaplarning vaqti bo‘yicha alohida fayl beradi.
 
+### Katta video va loyiha fayli
+
+- Katta video uchun Chrome yoki Edge’da **WebM’ni diskka yozish**ni bosing va fayl saqlanadigan joyni tanlang. Video yozilish davomida diskka uzatiladi. Bu butun chiqish faylini RAM’da yig‘ishning oldini oladi, lekin ovoz modeli va kadrlar baribir xotira ishlatadi. Disk rejimi faqat WebM; oddiy MP4 eksporti saqlangan.
+- **Loyihani saqlash** HTML, o‘qiladigan matn va eksport sozlamalarini JSON faylga yozadi. Keyin **Loyihani ochish** orqali davom eting. JSON’da ovoz profili yoki audio yo‘q, ammo yozgan matningiz bor.
+- Natija ostida fayl hajmi va aynan shu urinishda sarflangan vaqt ko‘rinadi.
+
 ### Qaysi sozlamani tanlash kerak?
 
 | Maqsad | Nisbat | Tavsiya |
@@ -72,7 +78,7 @@ Tayyor **3 sahnali video** namunasida kodni almashtirib ko‘ring. Har sahnani b
 
 ### GitHub’dagi qaysi usullar moslashtirildi?
 
-- [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0): HTML elementlarini boshlanish va davomiylik orqali vaqtga bog‘lash g‘oyasi olindi. Bu saytda alohida dastur yozildi: ko‘rish va eksport bitta vaqt chizig‘idan foydalanadi. HyperFrames’ning serverda Chrome va FFmpeg ishlatadigan rendererini ko‘chirmadik; MP4 va WebM eksporti brauzerda bajariladi.
+- [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0): HTML elementlarini boshlanish va davomiylik orqali vaqtga bog‘lash g‘oyasi olindi. Bu saytda alohida dastur yozildi: ko‘rish va eksport bitta vaqt chizig‘idan foydalanadi. HyperFrames’ning serverda Chrome va FFmpeg ishlatadigan rendererini ko‘chirmadik; MP4 va WebM eksporti o‘z brauzerimizda bajariladi.
 - [MyShell OpenVoice V2](https://github.com/myshell-ai/OpenVoice/blob/main/openvoice/api.py) (MIT): ovoz xususiyatlarini bir nechta bo‘lakdan o‘rtachalash usuli asosida Ovoz modelining gaplari gapma-gap tayyorlanadi va Baxtiyorning bir xil shaxsiy profili bilan o‘giriladi. Boshqa ovoz tanlovi yoki WAV yuklash qo‘shilmadi.
 
 ## Biror narsa ishlamasa
@@ -102,4 +108,4 @@ Har yangi funksiya bilan shu qo‘llanmadagi tegishli qadamlar, formatlar va che
 
 ## Batafsil
 
-[Arxitektura va keyingi bosqichlar](docs/ARCHITECTURE.md) · [Tekshirilgan manbalar](docs/SOURCES.md) · [Litsenziyalar](THIRD_PARTY_NOTICES.md) · [O‘zgarishlar](CHANGELOG.md)
+[Arxitektura va keyingi bosqichlar](docs/ARCHITECTURE.md) · [Tekshirilgan manbalar](docs/SOURCES.md) · [Tadqiqot V2](docs/RESEARCH_V2.md) · [Litsenziyalar](THIRD_PARTY_NOTICES.md) · [O‘zgarishlar](CHANGELOG.md)

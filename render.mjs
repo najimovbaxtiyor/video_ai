@@ -1,3 +1,4 @@
+import {createDiskTarget} from './disk.mjs';
 import {createTimeline} from './timeline.mjs';
 const htmlImageURL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/+esm';
 const muxURL='https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/+esm';
@@ -63,11 +64,12 @@ async function usableAudio(blob,gain,duration){
   source.start();
   return audioContext.startRendering();
 }
-export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress,format='webm',status=()=>{}}){
+export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress,format='webm',status=()=>{},fileHandle=null}){
   if(!globalThis.VideoEncoder||!globalThis.VideoFrame)throw new Error('Video eksporti uchun Chrome yoki Edge’ning yangi versiyasini oching.');
   const [htmlImage,mux]=await Promise.all([import(htmlImageURL),import(muxURL)]);
   signal.throwIfAborted();
-  const {Output,Mp4OutputFormat,WebMOutputFormat,BufferTarget,CanvasSource,AudioBufferSource,canEncodeVideo,canEncodeAudio}=mux;
+  const {Output,Mp4OutputFormat,WebMOutputFormat,BufferTarget,StreamTarget,CanvasSource,AudioBufferSource,canEncodeVideo,canEncodeAudio}=mux;
+  if(fileHandle&&format!=='webm')throw new Error('Diskka bevosita yozishda WebM ishlatiladi.');
   const bitrate=Math.round(Math.max(1_500_000,Math.min(35_000_000,width*height*fps*.068)));
   const videoOptions={width,height,bitrate};
   const audioOptions={sampleRate:48000,numberOfChannels:1,bitrate:128000};
@@ -85,7 +87,7 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
   frame.setAttribute('aria-hidden','true');
   const ready=readyFrame(frame);
   document.body.append(frame);
-  let output;
+  let output,disk;
   try{
     const doc=await ready;
     if(!doc?.body)throw new Error('HTML sahna o‘qilmadi.');
@@ -98,7 +100,8 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     canvas.width=width;canvas.height=height;
     const ctx=canvas.getContext('2d',{alpha:false});
     if(!ctx)throw new Error('Video uchun canvas ochilmadi.');
-    const target=new BufferTarget();
+    disk=fileHandle?await createDiskTarget(fileHandle,StreamTarget):null;
+    const target=disk?.target??new BufferTarget();
     output=new Output({format:nativeMp4?new Mp4OutputFormat({fastStart:'in-memory'}):new WebMOutputFormat(),target});
     const source=new CanvasSource(canvas,{codec,bitrate,keyFrameInterval:2});
     output.addVideoTrack(source,{frameRate:fps});
@@ -135,6 +138,8 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     if(audioJob)await audioJob;
     signal.throwIfAborted();
     await output.finalize();
+    signal.throwIfAborted();
+    if(disk)return await disk.commit();
     if(!target.buffer?.byteLength)throw new Error('Video fayli bo‘sh chiqdi.');
     const blob=new Blob([target.buffer],{type:nativeMp4?'video/mp4':'video/webm'});
     if(format==='mp4'&&!nativeMp4){
@@ -145,5 +150,5 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
   }catch(error){
     if(output)try{await output.cancel();}catch{}
     throw error;
-  }finally{frame.remove();}
+  }finally{if(disk)await disk.discard();frame.remove();}
 }

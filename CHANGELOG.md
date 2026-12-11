@@ -1,5 +1,11 @@
 # O‘zgarishlar
 
+## 2026-12-11 · Diskka eksport va saqlanadigan loyiha
+
+- WebM’ni Chrome/Edge fayl tizimiga oqimli yozish; to‘xtatilgan eksport avvalgi fayl ustiga yozilmaydi.
+- HTML, ovoz matni va eksport sozlamalarining versiyalangan JSON formati.
+- O‘lchangan fayl hajmi, tayyorlash vaqti va Tadqiqot V2 qarorlari.
+
 ## 2026-12-11 · MP4 va gap vaqtidagi subtitrlar
 
 - Video eksporti: H.264/AAC MP4 hamda VP9/VP8 + Opus WebM; 25 FPS qo‘shildi.
