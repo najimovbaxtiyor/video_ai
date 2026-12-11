@@ -72,7 +72,7 @@ Tayyor **3 sahnali video** namunasida kodni almashtirib ko‘ring. Har sahnani b
 
 ### GitHub’dagi qaysi usullar moslashtirildi?
 
-- [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0): HTML elementlarini boshlanish va davomiylik orqali vaqtga bog‘lash g‘oyasi olindi. Bu saytda alohida dastur yozildi: ko‘rish va eksport bitta vaqt chizig‘idan foydalanadi. HyperFrames’ning serverda Chrome va FFmpeg ishlatadigan rendererini ko‘chirmadik; eksport brauzerda WebM bo‘lib qoladi.
+- [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0): HTML elementlarini boshlanish va davomiylik orqali vaqtga bog‘lash g‘oyasi olindi. Bu saytda alohida dastur yozildi: ko‘rish va eksport bitta vaqt chizig‘idan foydalanadi. HyperFrames’ning serverda Chrome va FFmpeg ishlatadigan rendererini ko‘chirmadik; MP4 va WebM eksporti brauzerda bajariladi.
 - [MyShell OpenVoice V2](https://github.com/myshell-ai/OpenVoice/blob/main/openvoice/api.py) (MIT): ovoz xususiyatlarini bir nechta bo‘lakdan o‘rtachalash usuli asosida Ovoz modelining gaplari gapma-gap tayyorlanadi va Baxtiyorning bir xil shaxsiy profili bilan o‘giriladi. Boshqa ovoz tanlovi yoki WAV yuklash qo‘shilmadi.
 
 ## Biror narsa ishlamasa
@@ -87,7 +87,7 @@ Tayyor **3 sahnali video** namunasida kodni almashtirib ko‘ring. Har sahnani b
 - **index.html / studio.css / studio.mjs:** muharrir, sahna ko‘rinishi va ovozli eksport oqimi.
 - **templates.mjs:** tayyor HTML sahnalari.
 - **timeline.mjs:** sahnalar qachon ko‘rinishini va harakatini ko‘rish hamda eksportga bir xil qo‘llaydi.
-- **render.mjs:** HTML/CSS kadrlarini chizish, audio trekni qo‘shish va WebM yig‘ish.
+- **render.mjs:** HTML/CSS kadrlarini chizish, audio trekni qo‘shish va MP4 yoki WebM yig‘ish.
 - **profile.mjs / clone.mjs / ovoz.mjs:** shifrlangan shaxsiy profilni ochish, o‘zbekcha talaffuz va Baxtiyor ovozini yaratish.
 
 Mahalliy ko‘rish: loyiha papkasida `python -m http.server 8000` ni ishga tushiring va `http://localhost:8000` ni oching. Ommaviy repoda shaxsiy profil yo‘q, shuning uchun oddiy mahalliy nusxada sahna ko‘rinadi, lekin shaxsiy ovoz va eksport tugmalari yopiq qoladi. Vercel uchun loyiha statik; ovozli versiyani shaxsiy loyiha sifatida saqlang.
