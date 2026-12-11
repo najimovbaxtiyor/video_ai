@@ -1,10 +1,11 @@
 import {intro,title,scenes} from './templates.mjs';
 import {createTimeline} from './timeline.mjs';
+import {subtitleFiles} from './captions.mjs';
 import {safeScene,logicalSize,sceneFrame,renderVideo} from './render.mjs';
 import {hasVoiceKey,openVoiceProfile} from './profile.mjs';
 const $=id=>document.getElementById(id);
 const presets={sd:[854,480],'1024':[1024,576],hd:[1280,720],fhd:[1920,1080],'2k':[2048,1080],qhd:[2560,1440],'4k':[3840,2160]};
-let applied='', preview, personalProfile, voiceBusy=false, renderJob, voiceBlob, voiceUrl, voicedText='', voiceSeconds=0, videoUrl;
+let applied='', preview, personalProfile, voiceBusy=false, renderJob, voiceBlob, voiceUrl, voicedText='', voiceSeconds=0, voiceCues=[], videoUrl, srtUrl, vttUrl;
 $('code').value=intro;
 $('speech').value='Assalomu alaykum! Bugun HTML sahnadan ovozli video tayyorlaymiz.';
 function dimensions(){
@@ -22,7 +23,7 @@ function dimensions(){
 function settings(){
   const [width,height]=dimensions(), fps=Number($('fps').value), duration=Number($('duration').value);
   if(!Number.isFinite(duration)||duration<.5||duration>60)throw new Error('Davomiylik 0,5–60 soniya bo‘lsin.');
-  return {width,height,fps,duration};
+  return {width,height,fps,duration,format:$('format').value};
 }
 function fit(){
   if(!preview)return;
@@ -100,9 +101,9 @@ for(const k of ['quality','ratio','width','height','fps']){
     previewScene();
   });
 }
-function setAudio(blob,text='',duration=0){
+function setAudio(blob,text='',duration=0,cues=[]){
   if(voiceUrl)URL.revokeObjectURL(voiceUrl);
-  voiceBlob=blob;voicedText=text;voiceSeconds=duration;
+  voiceBlob=blob;voicedText=text;voiceSeconds=duration;voiceCues=cues;
   voiceUrl=blob?URL.createObjectURL(blob):null;
   if(blob)$('audio').src=voiceUrl;
   else{$('audio').removeAttribute('src');$('audio').load();}
@@ -124,6 +125,7 @@ function updateLocks(){
   $('export').disabled=!personalProfile||voiceBusy||working;
   $('speech').readOnly=voiceBusy||working;
   $('volume').disabled=working;
+  $('format').disabled=working;
   $('cancel').hidden=!working;
 }
 async function loadPersonalProfile(){
@@ -148,7 +150,7 @@ async function prepareVoice(text,signal){
   say('Baxtiyor ovozi yaratilmoqda…');
   const result=await (await import('./clone.mjs')).cloneUzbek(text,personalProfile,say);
   signal?.throwIfAborted();
-  setAudio(result.blob,text,result.seconds);
+  setAudio(result.blob,text,result.seconds,result.cues);
   say('Baxtiyor ovozi tayyor.');
 }
 function fitDuration(){
@@ -187,17 +189,29 @@ $('export').onclick=async()=>{
     const config=settings();
     desc.textContent='Eksport tayyorlanmoqda… 4K eksport vaqt olishi mumkin.';
     const blob=await renderVideo({...config,code,audio:voiceBlob,gain:Number($('volume').value)/100,signal:controller.signal,
-      progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;}
+      progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;},
+      status:message=>{desc.textContent=message;}
     });
-    if(videoUrl)URL.revokeObjectURL(videoUrl);
+    for(const url of [videoUrl,srtUrl,vttUrl])if(url)URL.revokeObjectURL(url);
     videoUrl=URL.createObjectURL(blob);
+    const {srt,vtt}=subtitleFiles(voiceCues);
+    srtUrl=URL.createObjectURL(srt);vttUrl=URL.createObjectURL(vtt);
+    const track=document.createElement('track');
+    track.kind='subtitles';track.label='O‘zbekcha';track.srclang='uz';track.src=vttUrl;
+    $('video').replaceChildren(track);
     $('video').src=videoUrl;
+    const filename='video-ai-'+config.width+'x'+config.height+'-'+config.fps+'fps';
     $('download').href=videoUrl;
-    $('download').download='video-ai-'+config.width+'x'+config.height+'-'+config.fps+'fps.webm';
+    $('download').textContent='↓ '+config.format.toUpperCase()+' yuklab olish';
+    $('download').download=filename+'.'+config.format;
+    $('downloadSrt').href=srtUrl;$('downloadSrt').download=filename+'.srt';
     $('result').hidden=false;
-    desc.textContent='Video tayyor: '+config.width+' × '+config.height+' · '+config.fps+' FPS.';
+    desc.textContent=config.format.toUpperCase()+' video tayyor: '+config.width+' × '+config.height+' · '+config.fps+' FPS.';
     $('result').scrollIntoView({block:'nearest'});
   }catch(e){desc.textContent=e.name==='AbortError'?'Eksport to‘xtatildi.':e.message;}
   finally{renderJob=undefined;updateLocks();prog.hidden=true;}
+};
+$('format').onchange=()=>{
+  $('codecInfo').textContent=$('format').value==='mp4'?'MP4 H.264 + AAC · Chrome yoki Edge':'WebM VP9/VP8 + Opus · Chrome yoki Edge';
 };
 previewScene(true);

@@ -137,6 +137,11 @@ export async function cloneUzbek(text, profile, status) {
   }
   const joined=new Float32Array(rendered.reduce((n,a)=>n+a.length,0)+pause*(rendered.length-1));
   let cursor=0;
-  for(const pcm of rendered){joined.set(pcm,cursor);cursor+=pcm.length+pause;}
-  return {blob:wav(joined),seconds:joined.length/rate};
+  const cues=[];
+  for(const [i,pcm] of rendered.entries()){
+    joined.set(pcm,cursor);
+    cues.push({start:cursor/rate,end:(cursor+pcm.length)/rate,text:sentences[i]});
+    cursor+=pcm.length+pause;
+  }
+  return {blob:wav(joined),seconds:joined.length/rate,cues};
 }

@@ -1,15 +1,15 @@
 # Video AI Studio
 
-HTML va CSS sahnasidan **Baxtiyor ovozida** WebM video tayyorlaydigan shaxsiy muharrir. Ovoz tanlash, mikrofon yozuvi va WAV yuklash yo‘q. Tayyor ovoz profili shaxsiy havola bilan ochiladi.
+HTML va CSS sahnasidan **Baxtiyor ovozida** MP4 yoki WebM video tayyorlaydigan shaxsiy muharrir. Ovoz tanlash, mikrofon yozuvi va WAV yuklash yo‘q. Tayyor ovoz profili shaxsiy havola bilan ochiladi.
 
 ## Birinchi videoni tayyorlash
 
 1. Chatdagi **shaxsiy Video AI Studio havolasi**ni Chrome yoki Edge’da oching. Vercel so‘rasa, hisobingizga kiring. Muharrirda «Faqat Baxtiyor ovozi ishlatiladi» degan yozuvni tekshiring.
 2. **HTML sahna** bo‘limida **Animatsiyali intro** namunasini tanlang yoki o‘z HTML va CSS kodingizni joylang. **Sahnani yangilash**ni bosing. O‘ng tomonda videoga tushadigan sahna ko‘rinadi. **3 sahnali video** namunasini tanlab, vaqt chizig‘ini surib sahnalar almashishini tekshiring.
 3. **O‘qiladigan matn** maydoniga o‘zbekcha matn yozing. Oldin tinglamoqchi bo‘lsangiz, **Baxtiyor ovozini tinglash**ni bosing. Bu qadam majburiy emas: eksport ovozni o‘zi tayyorlaydi. Bir nechta gap alohida ishlanadi va ular orasiga qisqa pauza qo‘shiladi.
-4. Ekran nisbati, sifat, FPS va davomiylikni tanlang. Birinchi sinov uchun **1080p, 30 FPS** bilan boshlang. So‘ng kerak bo‘lsa 4K yoki 60 FPS tanlang.
+4. Ekran nisbati, sifat, FPS, fayl formati va davomiylikni tanlang. Birinchi sinov uchun **1080p, 30 FPS** bilan boshlang. So‘ng kerak bo‘lsa 4K yoki 60 FPS tanlang.
 5. **Video yaratish**ni bosing. Ovoz tayyorlanib, HTML sahna kadrma-kadr yig‘iladi. Agar ovoz tanlangan vaqtdan uzun bo‘lsa, u kesilmasligi uchun video davomiyligi uzayadi.
-6. **Tayyor video** bo‘limida natijani ko‘ring. **WebM yuklab olish** orqali faylni saqlang.
+6. **Tayyor video** bo‘limida natijani ko‘ring. **Video yuklab olish** orqali faylni saqlang. **SRT subtitr** tugmasi o‘qilgan gaplarning vaqti bo‘yicha alohida fayl beradi.
 
 ### Qaysi sozlamani tanlash kerak?
 
@@ -21,7 +21,15 @@ HTML va CSS sahnasidan **Baxtiyor ovozida** WebM video tayyorlaydigan shaxsiy mu
 | Katta ekran yoki yuqori sifat | 16:9 | 4K UHD 3840×2160, 30 yoki 60 FPS |
 | Aynan 1024×720 kerak bo‘lsa | Maxsus o‘lcham | 1024 va 720 kiriting |
 
-SD, 1024×576, 720p, 1080p, 2K (2048×1080), QHD va 4K mavjud. 24, 30, 50 va 60 FPS tanlanadi. 4K/60 FPS sekinroq kompyuterda uzoqroq vaqt oladi; render paytida varaqni ochiq qoldiring. Videoning yuqori chegarasi 60 soniya.
+SD, 1024×576, 720p, 1080p, 2K (2048×1080), QHD va 4K mavjud. 24, 25, 30, 50 va 60 FPS tanlanadi. 4K/60 FPS sekinroq kompyuterda uzoqroq vaqt oladi; render paytida varaqni ochiq qoldiring. Videoning yuqori chegarasi 60 soniya.
+
+**MP4 H.264 + AAC** tavsiya etiladigan format. 1080p gacha ayrim brauzerlarda MP4 lokal FFmpeg orqali tayyorlanadi. 2K/4K’da MP4 kodlagichi ishlamasa **WebM** tanlang va kompyuterda MP4’ga aylantiring:
+
+```powershell
+py scripts/webm-to-mp4.py video-ai.webm
+```
+
+Buning uchun [FFmpeg](https://ffmpeg.org/download.html) o‘rnatilgan va PATH’da bo‘lishi kerak. Fayllar kompyuterdan chiqmaydi.
 
 ### Sinab ko‘rish uchun HTML
 
@@ -91,3 +99,7 @@ Kutubxonalar: [Mediabunny](https://mediabunny.dev/), [html-to-image](https://git
 ## Keyingi yangilanishlar
 
 Har yangi funksiya bilan shu qo‘llanmadagi tegishli qadamlar, formatlar va cheklovlarni **o‘sha commitning o‘zida** yangilang. [Repo yo‘riqnomasi](AGENTS.md) sinov va maxfiylik talablarini ham ko‘rsatadi.
+
+## Batafsil
+
+[Arxitektura va keyingi bosqichlar](docs/ARCHITECTURE.md) · [Tekshirilgan manbalar](docs/SOURCES.md) · [Litsenziyalar](THIRD_PARTY_NOTICES.md) · [O‘zgarishlar](CHANGELOG.md)

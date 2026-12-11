@@ -63,17 +63,23 @@ async function usableAudio(blob,gain,duration){
   source.start();
   return audioContext.startRendering();
 }
-export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress}){
+export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress,format='webm',status=()=>{}}){
   if(!globalThis.VideoEncoder||!globalThis.VideoFrame)throw new Error('Video eksporti uchun Chrome yoki Edge’ning yangi versiyasini oching.');
   const [htmlImage,mux]=await Promise.all([import(htmlImageURL),import(muxURL)]);
   signal.throwIfAborted();
-  const {Output,WebMOutputFormat,BufferTarget,CanvasSource,AudioBufferSource,canEncodeVideo,canEncodeAudio}=mux;
+  const {Output,Mp4OutputFormat,WebMOutputFormat,BufferTarget,CanvasSource,AudioBufferSource,canEncodeVideo,canEncodeAudio}=mux;
   const bitrate=Math.round(Math.max(1_500_000,Math.min(35_000_000,width*height*fps*.068)));
   const videoOptions={width,height,bitrate};
-  const codec=(await canEncodeVideo('vp9',videoOptions))?'vp9':(await canEncodeVideo('vp8',videoOptions))?'vp8':null;
+  const audioOptions={sampleRate:48000,numberOfChannels:1,bitrate:128000};
+  const nativeMp4=format==='mp4'&&await canEncodeVideo('avc',videoOptions)
+    && (!audio||await canEncodeAudio('aac',audioOptions));
+  if(format==='mp4'&&!nativeMp4&&(Math.max(width,height)>1920||width*height>1920*1080))
+    throw new Error('Bu brauzer yuqori o‘lchamda MP4 H.264 + AAC kodlamaydi. WebM tanlang yoki 1080p gacha tushiring.');
+  const codec=nativeMp4?'avc':(await canEncodeVideo('vp9',videoOptions))?'vp9':(await canEncodeVideo('vp8',videoOptions))?'vp8':null;
+  const audioCodec=nativeMp4?'aac':'opus';
   if(!codec)throw new Error('Brauzer bu o‘lchamni kodlay olmayapti. Pastroq sifat tanlang.');
-  if(audio&&(!globalThis.AudioEncoder||!(await canEncodeAudio('opus',{sampleRate:48000,numberOfChannels:2,bitrate:128000}))))
-    throw new Error('Bu brauzer Opus ovozini kodlamaydi. Chrome yoki Edge’ni sinang.');
+  if(audio&&!await canEncodeAudio(audioCodec,audioOptions))
+    throw new Error('Brauzer tanlangan format uchun audio kodlamaydi. Chrome yoki Edge’ni sinang.');
   const [w,h]=logicalSize(width,height), frame=sceneFrame(safeScene(code),w,h);
   Object.assign(frame.style,{position:'fixed',left:'-15000px',top:'0',border:'0'});
   frame.setAttribute('aria-hidden','true');
@@ -93,10 +99,10 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     const ctx=canvas.getContext('2d',{alpha:false});
     if(!ctx)throw new Error('Video uchun canvas ochilmadi.');
     const target=new BufferTarget();
-    output=new Output({format:new WebMOutputFormat(),target});
+    output=new Output({format:nativeMp4?new Mp4OutputFormat({fastStart:'in-memory'}):new WebMOutputFormat(),target});
     const source=new CanvasSource(canvas,{codec,bitrate,keyFrameInterval:2});
     output.addVideoTrack(source,{frameRate:fps});
-    const audioSource=audio?new AudioBufferSource({codec:'opus',bitrate:128000}):null;
+    const audioSource=audio?new AudioBufferSource({codec:audioCodec,bitrate:128000}):null;
     if(audioSource)output.addAudioTrack(audioSource);
     const frames=Math.max(1,Math.round(duration*fps));
     const audioBuffer=audioSource?await usableAudio(audio,gain,frames/fps):null;
@@ -130,7 +136,12 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     signal.throwIfAborted();
     await output.finalize();
     if(!target.buffer?.byteLength)throw new Error('Video fayli bo‘sh chiqdi.');
-    return new Blob([target.buffer],{type:'video/webm'});
+    const blob=new Blob([target.buffer],{type:nativeMp4?'video/mp4':'video/webm'});
+    if(format==='mp4'&&!nativeMp4){
+      const {mp4FromWebm}=await import('./mp4.mjs');
+      return mp4FromWebm(blob,signal,status);
+    }
+    return blob;
   }catch(error){
     if(output)try{await output.cancel();}catch{}
     throw error;

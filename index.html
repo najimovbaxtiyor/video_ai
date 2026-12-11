@@ -46,15 +46,16 @@
         <div class="settings">
           <label for="ratio">Ekran nisbati<select id="ratio"><option value="wide">16:9 — gorizontal</option><option value="tall">9:16 — vertikal</option><option value="square">1:1 — kvadrat</option></select></label>
           <label for="quality">Sifat<select id="quality"><option value="sd">SD · 480p</option><option value="1024">1024 × 576</option><option value="hd">HD · 720p</option><option selected value="fhd">Full HD · 1080p</option><option value="2k">2K · 2048 × 1080</option><option value="qhd">QHD · 1440p</option><option value="4k">4K UHD · 2160p</option><option value="custom">Maxsus o‘lcham</option></select></label>
-          <label for="fps">Kadr tezligi<select id="fps"><option>24</option><option selected>30</option><option>50</option><option>60</option></select></label>
+          <label for="fps">Kadr tezligi<select id="fps"><option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option></select></label>
+          <label for="format">Fayl formati<select id="format"><option value="mp4">MP4 · H.264 + AAC</option><option value="webm">WebM · VP9 + Opus</option></select></label>
           <label for="duration">Davomiylik (soniya)<input id="duration" type="number" min="0.5" max="60" step="0.5" value="8"></label>
         </div>
         <div class="settings custom" id="custom" hidden><label for="width">Eni (px)<input id="width" type="number" min="256" max="3840" step="2" value="1024"></label><label for="height">Bo‘yi (px)<input id="height" type="number" min="256" max="3840" step="2" value="720"></label></div>
-        <div class="row foot export"><div><strong id="summary">1920 × 1080 · 30 FPS</strong><p class="tiny">WebM · Chrome yoki Edge tavsiya etiladi</p></div><button id="export" class="primary" disabled>Video yaratish</button><button id="cancel" class="soft" hidden>To‘xtatish</button></div>
+        <div class="row foot export"><div><strong id="summary">1920 × 1080 · 30 FPS</strong><p id="codecInfo" class="tiny">MP4 · Chrome yoki Edge tavsiya etiladi</p></div><button id="export" class="primary" disabled>Video yaratish</button><button id="cancel" class="soft" hidden>To‘xtatish</button></div>
         <progress id="progress" max="1" value="0" hidden></progress>
         <p id="exportStatus" class="tiny" role="status"></p>
       </section>
-      <section id="result" class="card preview-card" hidden><div class="row section-head"><h2>Tayyor video</h2><a id="download" class="primary" download="video-ai.webm">↓ WebM yuklab olish</a></div><video id="video" controls playsinline preload="metadata"></video></section>
+      <section id="result" class="card preview-card" hidden><div class="row section-head"><h2>Tayyor video</h2><div class="row"><a id="downloadSrt" class="soft file-link" download="video-ai.srt">↓ SRT subtitr</a><a id="download" class="primary">↓ Video yuklab olish</a></div></div><video id="video" controls playsinline preload="metadata"></video><p class="tiny">Subtitrni pleyerda yoqish yoki SRT faylini alohida yuklab olish mumkin.</p></section>
     </div>
   </div>
   <footer>Video AI Studio <span>HTML + CSS · mahalliy eksport</span></footer>
