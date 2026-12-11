@@ -1,62 +1,63 @@
-<!doctype html><html lang="uz"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Video AI Studio</title><style>
-*{box-sizing:border-box}body{margin:0;background:#10131b;color:#e7eaf3;font:14px system-ui}header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid #303645}h1{font-size:20px;margin:0}small{color:#a6adc4}main{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;padding:16px}section{background:#1a1e2a;border:1px solid #303645;border-radius:12px;padding:16px}h2{font-size:16px;margin-top:0}button,input,textarea,select{font:inherit;color:inherit;background:#252b3b;border:1px solid #41495e;border-radius:7px;padding:9px}button{cursor:pointer}button:hover{background:#39425a}button.primary{background:#7357e8;border:0}label{display:block;margin:12px 0 5px}section{min-width:0}textarea{width:100%;resize:vertical}canvas{display:block;width:100%;max-height:55vh;object-fit:contain;background:#080a10;border-radius:8px}iframe{width:100%;height:300px;border:0;background:white}audio,video{width:100%}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.timeline{height:12px;background:#343b50;border-radius:8px;overflow:hidden;margin:16px 0}.timeline div{height:100%;background:#9879ff;width:0}#status{min-height:40px;color:#b4c6ff}details{margin-top:16px}input[type=file]{width:100%}.check{display:flex;align-items:center;gap:8px}.result{margin-top:16px}.result video{max-height:55vh;background:#080a10}.result a{color:#b4c6ff}@media(max-width:800px){main{grid-template-columns:1fr}}</style>
-<header><h1>◈ Video AI Studio <small> / v0.2</small></h1><small>LOCAL FIRST · API kalitisiz</small></header><main><section><h2>01 / Sahna</h2><label>Matn</label><textarea id="title" rows="3">VIDEO AI STUDIO</textarea><label>Fon rasmi yoki video</label><input id="media" type="file" accept="image/*,video/*"><label>Audio trek</label><input id="audio" type="file" accept="audio/*"><label>Format</label><select id="ratio"><option value="1280,720">16:9 · 720p</option><option value="720,1280">9:16 · 720p</option><option value="720,720">1:1</option></select><label>Davomiylik (sekund)</label><input id="duration" type="number" min="1" max="120" value="8"><label>Animatsiya</label><select id="effect"><option value="zoom">Zoom</option><option value="slide">Slide</option><option value="fade">Fade</option></select><hr><h2>02 / Ovoz</h2><textarea id="speech" rows="3" maxlength="2000" placeholder="Ovozga aylantiriladigan matn"></textarea><label>Qurilma ovozi</label><select id="voice"></select><div class="row"><button id="speak">O‘qib berish</button><button id="tts">Inglizcha AI ovoz</button><button id="ttsUz">O‘zbekcha AI ovoz</button></div><small>AI ovoz videoga qo‘shiladi. Qurilma ovozi faqat tinglash uchun. O‘zbekcha ovoz birinchi safar taxminan 21 MB modelni yuklaydi; matn brauzerda qayta ishlanadi. <a style="color:inherit" href="https://huggingface.co/ali10x/ovoz-tts-v1" rel="noopener" target="_blank">Ovoz TTS v1</a></small><div id="personalPanel" hidden><p id="profileStatus" class="muted"></p><button id="cloneVoice" type="button" disabled>Baxtiyor ovozida yaratish</button></div><audio id="player" controls></audio><a id="wavDownload" hidden download="video-ai-ovoz.wav" style="color:#b4c6ff">WAV ovozni yuklab olish</a><p id="status" role="status">Tayyor.</p></section><div><section><h2>03 / Video preview</h2><canvas id="canvas" width="1280" height="720"></canvas><div class="timeline"><div id="progress"></div></div><div class="row"><button id="play">▶ Preview</button><button id="stop">■ Stop</button><button class="primary" id="export">WebM eksport</button><span id="time">00:00</span></div><small>Eksport real vaqt davomida ishlaydi. Audio trek videoga qo‘shiladi.</small><div class="result" id="videoResult" hidden><h2>Tayyor video</h2><video id="renderedVideo" controls playsinline></video><a id="videoDownload" download="video-ai.webm">WebM videoni yuklab olish</a></div></section><section style="margin-top:16px"><h2>04 / HTML Studio</h2><textarea id="code" rows="7" spellcheck="false"><div style="font: bold 48px system-ui; color:#ece8ff; background:#31235f; padding:60px">Salom, Video AI!</div></textarea><div class="row"><button id="previewCode">HTML preview</button></div><iframe id="frame" sandbox="allow-scripts" title="HTML preview"></iframe><small>HTML preview hozircha alohida; ixtiyoriy HTML sahifani video sifatida render qilish keyingi bosqich.</small></section></div></main>
-<script type="module">
-const $=id=>document.getElementById(id), c=$('canvas'),ctx=c.getContext('2d');let media=null,mediaURL='',audioURL='',raf=0,active=false,rec=null,ac=null,source=null,track=null,start=0,uzSeconds=0,voiceBusy=false,renderURL="";const status=s=>$('status').textContent=s;
-function draw(t=0){let w=c.width,h=c.height;let g=ctx.createLinearGradient(0,0,w,h);g.addColorStop(0,'#151b39');g.addColorStop(1,'#492678');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);if(media&&(media instanceof HTMLVideoElement?media.readyState>=2:media.complete&&media.naturalWidth)){let mw=media.videoWidth||media.naturalWidth,mh=media.videoHeight||media.naturalHeight;let s=Math.max(w/mw,h/mh)*(1+0.05*Math.sin(t));ctx.drawImage(media,(w-mw*s)/2,(h-mh*s)/2,mw*s,mh*s);ctx.fillStyle='#0006';ctx.fillRect(0,0,w,h)}let p=Math.min(1,t/0.7);ctx.save();ctx.translate(w/2,h/2);if($('effect').value==='zoom')ctx.scale(.85+.15*p,.85+.15*p);if($('effect').value==='slide')ctx.translate(0,(1-p)*h*.15);ctx.globalAlpha=$('effect').value==='fade'?p:1;ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+Math.round(w*.055)+'px system-ui';let lines=$('title').value.split('\n');lines.forEach((l,i)=>ctx.fillText(l,0,(i-(lines.length-1)/2)*w*.07,w*.9));ctx.restore()}
-function setSize(){[c.width,c.height]=$('ratio').value.split(',').map(Number);draw(1)}$('ratio').onchange=setSize;$('title').oninput=()=>draw(1);$('effect').onchange=()=>draw(1);$('media').onchange=()=>{if(active)return;let f=$('media').files[0];if(!f)return;if(mediaURL)URL.revokeObjectURL(mediaURL);mediaURL=URL.createObjectURL(f);if(f.type.startsWith('video')){media=document.createElement('video');media.src=mediaURL;media.muted=true;media.loop=true;media.onloadeddata=()=>draw(1)}else{media=new Image();media.onload=()=>draw(1);media.src=mediaURL}};function setAudio(blob, seconds=0){if(active)return;uzSeconds=seconds;if(audioURL)URL.revokeObjectURL(audioURL);audioURL=URL.createObjectURL(blob);$('player').src=audioURL;const link=$('wavDownload');link.href=audioURL;link.hidden=blob.type!=='audio/wav'}$('audio').onchange=()=>{if($('audio').files[0])setAudio($('audio').files[0])};
-function finish(){active=false;cancelAnimationFrame(raf);if(rec&&rec.state!=='inactive')rec.stop();if(source){try{source.stop()}catch{}source=null}if(media instanceof HTMLVideoElement)media.pause();$('play').disabled=$('export').disabled=false}
-async function run(exporting){if(active||voiceBusy)return;const length=Number($('duration').value)||8;if(exporting&&length<uzSeconds)return status('Ovoz kesilmasligi uchun video davomiyligini kamida '+Math.ceil(uzSeconds)+' soniya qiling.');active=true;$('play').disabled=$('export').disabled=true;let duration=Math.max(1,Math.min(120,Number($('duration').value)||8));try{let stream=c.captureStream(30);ac=new AudioContext();await ac.resume();let dest=ac.createMediaStreamDestination();if(audioURL){let buffer=await ac.decodeAudioData(await (await fetch(audioURL)).arrayBuffer());source=ac.createBufferSource();source.buffer=buffer;source.connect(dest);if(!exporting)source.connect(ac.destination);stream.addTrack(dest.stream.getAudioTracks()[0])}if(exporting){let mime=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)throw Error('WebM eksport bu brauzerda mavjud emas');let chunks=[];rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2500000});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{if(renderURL)URL.revokeObjectURL(renderURL);renderURL=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));$('renderedVideo').src=renderURL;$('videoDownload').href=renderURL;$('videoResult').hidden=false;stream.getTracks().forEach(t=>t.stop());ac.close();status('Video tayyor. Ekranda ko‘ring yoki WebM faylni yuklab oling.')};rec.start()}if(media instanceof HTMLVideoElement){media.currentTime=0;await media.play()}if(source)source.start();start=performance.now();function tick(now){if(!active)return;let t=(now-start)/1000;draw(t);$('progress').style.width=Math.min(100,t/duration*100)+'%';$('time').textContent=t.toFixed(1)+' / '+duration+' s';if(t>=duration){finish();if(!exporting){stream.getTracks().forEach(t=>t.stop());ac.close();status('Preview tugadi.')}return}raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick);status(exporting?'Render qilinmoqda…':'Preview ishlamoqda…')}catch(e){finish();status(e.message)}}$('play').onclick=()=>run(false);$('export').onclick=()=>run(true);$('stop').onclick=finish;
-function voices(){let v=speechSynthesis.getVoices();$('voice').replaceChildren(...v.map((x,i)=>new Option(x.name+' · '+x.lang,i)))}voices();speechSynthesis.onvoiceschanged=voices;$('speak').onclick=()=>{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance($('speech').value);u.voice=speechSynthesis.getVoices()[Number($('voice').value)]||null;speechSynthesis.speak(u)};
-let model; $('tts').onclick=async()=>{if(active||voiceBusy)return;let text=$('speech').value.trim();if(!text)return status('Matn kiriting.');setVoiceBusy(true);try{status('Kokoro modeli yuklanmoqda…');if(!model){let {KokoroTTS}=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm');model=await KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'})}status('Ovoz yaratilmoqda…');let result=await model.generate(text,{voice:'af_heart'});setAudio(result.toBlob());status('AI ovoz tayyor. Video eksportiga qo‘shildi.')}catch(e){status('AI ovoz xatosi: '+e.message)}finally{setVoiceBusy(false)}};
-function setVoiceBusy(busy) {
-  voiceBusy=busy;
-  for (const id of ['tts','ttsUz','play','export','audio']) $(id).disabled=busy;
-  $('cloneVoice').disabled=busy||!personalVoice;
-}
-$('ttsUz').onclick=async()=>{
-  if(active||voiceBusy)return;
-  const text=$('speech').value.trim();
-  if(!text)return status('Avval ovozga aylantiriladigan matnni kiriting.');
-  setVoiceBusy(true);
-  try {
-    status('O‘zbekcha ovoz modeli tayyorlanmoqda…');
-    const { synthesizeUzbek }=await import('./ovoz.mjs');
-    const result=await synthesizeUzbek(text,(i,n)=>status('Ovoz yaratilmoqda: '+i+' / '+n));
-    setAudio(result.blob,result.seconds);
-    if(Number($('duration').value)<result.seconds+0.35) $('duration').value=Math.ceil(result.seconds+0.35);
-    status('O‘zbekcha ovoz tayyor ('+result.seconds.toFixed(1)+' soniya). WebM eksport qilsangiz, ovoz videoga qo‘shiladi.');
-  } catch(e) {
-    status('O‘zbekcha ovoz yaratilmadi. Internetni tekshirib, qisqaroq gap bilan qayta urinib ko‘ring. '+e.message);
-  } finally { setVoiceBusy(false); }
-};
-let personalVoice;
-import('./profile.mjs').then(async({hasVoiceKey,openVoiceProfile})=>{
-  if(!hasVoiceKey())return;
-  $('personalPanel').hidden=false;
-  $('profileStatus').textContent='Shaxsiy ovoz profili ochilmoqda…';
-  try{
-    personalVoice=await openVoiceProfile();
-    $('profileStatus').textContent='Baxtiyor ovozi tayyor. WAV yuklash shart emas.';
-    $('cloneVoice').disabled=false;
-  }catch{
-    $('profileStatus').textContent='Shaxsiy profil ochilmadi. Chatdagi to‘liq havolani qayta oching.';
-  }
-});
-$('cloneVoice').onclick=async()=>{
-  if(active||voiceBusy)return;
-  const text=$('speech').value.trim();
-  if(!text||text.length>500)return status('Klonlash uchun 1–500 belgidan iborat matn kiriting.');
-  if(!personalVoice)return status('Shaxsiy ovoz profili ochilmagan.');
-  setVoiceBusy(true);
-  try{
-    const {cloneUzbek}=await import('./clone.mjs');
-    const result=await cloneUzbek(text,personalVoice,status);
-    setAudio(result.blob,result.seconds);
-    if(Number($('duration').value)<result.seconds+.35) $('duration').value=Math.ceil(result.seconds+.35);
-    status('Klon ovoz tayyor. Tinglang yoki WebM eksport qilib videoga qo‘shing.');
-  }catch(e){status('Klon ovoz yaratilmagan: '+e.message);}
-  finally{setVoiceBusy(false);}
-};
-$('previewCode').onclick=()=>$('frame').srcdoc=$('code').value; $('previewCode').click();draw(1);
-</script></html>
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' https://cdn.jsdelivr.net https://huggingface.co https://*.huggingface.co https://*.hf.co; frame-src 'self' about:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Video AI Studio · HTML video muharriri</title>
+<link rel="stylesheet" href="./studio.css">
+</head>
+<body>
+<header class="top">
+  <a href="./" class="brand" aria-label="Video AI Studio"><span class="mark" aria-hidden="true">▶</span><span>Video AI <b>Studio</b></span></a>
+  <span class="tag">HTML → VIDEO</span>
+</header>
+<main class="shell">
+  <div class="intro"><div><p class="eyebrow">BRAUZERDAGI VIDEO MUHARRIRI</p><h1>HTML sahnadan video</h1><p>Kod yozing, ovoz qo‘shing va sahnani haqiqiy videoga aylantiring.</p></div><span class="local"><span aria-hidden="true">●</span> Fayllar brauzerda qoladi</span></div>
+  <div class="workspace">
+    <div class="controls">
+      <section class="card code-card" aria-labelledby="sceneTitle">
+        <div class="row section-head"><div class="row left"><span class="step">01</span><h2 id="sceneTitle">HTML sahna</h2></div><select id="template" aria-label="HTML namuna"><option value="">Namuna tanlang</option><option value="intro">Animatsiyali intro</option><option value="title">Sarlavha sahnasi</option></select></div>
+        <label class="sr" for="code">HTML va CSS kodi</label>
+        <textarea id="code" class="code" spellcheck="false" maxlength="1200000" aria-describedby="sceneNotes"></textarea>
+        <div class="row foot"><button id="apply" class="soft">Sahnani yangilash</button><span id="sceneNotes">HTML + CSS · JavaScript ishlatilmaydi</span></div>
+      </section>
+      <section class="card" aria-labelledby="soundTitle">
+        <div class="row left section-head"><span class="step">02</span><h2 id="soundTitle">Ovoz</h2></div>
+        <label for="speech">O‘qiladigan matn</label>
+        <textarea id="speech" maxlength="500" rows="3" placeholder="Masalan: Assalomu alaykum! Bugun yangi loyihani ko‘ramiz."></textarea>
+        <div class="row buttons"><button id="voice" class="soft">O‘zbekcha ovoz yaratish</button><button id="mine" class="soft personal" hidden>Baxtiyor ovozida yaratish</button></div>
+        <p id="profileStatus" class="tiny" hidden></p>
+        <label class="upload" for="audioFile">Yoki audio fayl tanlang <input id="audioFile" type="file" accept="audio/*"></label>
+        <div id="audioSet" hidden><div class="row audio-bar"><audio id="audio" controls preload="metadata"></audio><button id="clearAudio" class="icon" title="Ovozni olib tashlash" aria-label="Ovozni olib tashlash">×</button></div><label for="volume">Video ovozi <output id="volumeText">100%</output></label><input id="volume" type="range" min="0" max="150" value="100"></div>
+        <p id="voiceStatus" class="tiny" role="status"></p>
+      </section>
+    </div>
+    <div class="output">
+      <section class="card preview-card" aria-labelledby="previewTitle">
+        <div class="row section-head"><div class="row left"><span class="live-dot"></span><h2 id="previewTitle">Sahna ko‘rinishi</h2></div><span id="previewMeta" class="tag">16:9 · 1080p</span></div>
+        <div class="monitor" id="monitor"><div id="viewport" class="viewport"></div></div>
+        <div class="row foot"><button id="restart" class="soft">↺ Animatsiyani boshidan</button><p class="tiny">Eksportda aynan shu sahna ishlatiladi.</p></div>
+      </section>
+      <section class="card" aria-labelledby="exportTitle">
+        <div class="row left section-head"><span class="step">03</span><h2 id="exportTitle">Video eksporti</h2></div>
+        <div class="settings">
+          <label for="ratio">Ekran nisbati<select id="ratio"><option value="wide">16:9 — gorizontal</option><option value="tall">9:16 — vertikal</option><option value="square">1:1 — kvadrat</option></select></label>
+          <label for="quality">Sifat<select id="quality"><option value="sd">SD · 480p</option><option value="1024">1024 × 576</option><option value="hd">HD · 720p</option><option selected value="fhd">Full HD · 1080p</option><option value="2k">2K · 2048 × 1080</option><option value="qhd">QHD · 1440p</option><option value="4k">4K UHD · 2160p</option><option value="custom">Maxsus o‘lcham</option></select></label>
+          <label for="fps">Kadr tezligi<select id="fps"><option>24</option><option selected>30</option><option>50</option><option>60</option></select></label>
+          <label for="duration">Davomiylik (soniya)<input id="duration" type="number" min="0.5" max="60" step="0.5" value="8"></label>
+        </div>
+        <div class="settings custom" id="custom" hidden><label for="width">Eni (px)<input id="width" type="number" min="256" max="3840" step="2" value="1024"></label><label for="height">Bo‘yi (px)<input id="height" type="number" min="256" max="3840" step="2" value="720"></label></div>
+        <div class="row foot export"><div><strong id="summary">1920 × 1080 · 30 FPS</strong><p class="tiny">WebM · Chrome yoki Edge tavsiya etiladi</p></div><button id="export" class="primary">Video yaratish</button><button id="cancel" class="soft" hidden>To‘xtatish</button></div>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <p id="exportStatus" class="tiny" role="status"></p>
+      </section>
+      <section id="result" class="card preview-card" hidden><div class="row section-head"><h2>Tayyor video</h2><a id="download" class="primary" download="video-ai.webm">↓ WebM yuklab olish</a></div><video id="video" controls playsinline preload="metadata"></video></section>
+    </div>
+  </div>
+  <footer>Video AI Studio <span>HTML + CSS · mahalliy eksport</span></footer>
+</main>
+<script type="module" src="./studio.mjs"></script>
+</body>
+</html>
