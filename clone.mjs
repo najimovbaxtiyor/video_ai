@@ -1,6 +1,7 @@
 // Browser port of the OpenVoice V2 spectrogram and tone-conversion path (MIT).
 // Sources: MyShell OpenVoice V2 and Moonbox OpenVoiceV2-ONNX.
 import { synthesizeUzbek } from './ovoz.mjs';
+import { splitSentences } from './uz-frontend.mjs';
 const runtime = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/';
 const weights = 'https://huggingface.co/moonbox-dev/OpenVoiceV2-ONNX/resolve/1be2e319a10a88ff2d268eb1ec2977740df729f2/int8/';
 const N = 1024, hop = 256, bins = 513, rate=22050, pad=(N-hop)/2;
@@ -83,20 +84,59 @@ function wav(output) {
 export async function cloneUzbek(text, profile, status) {
   if(!(profile instanceof Float32Array)||profile.length!==256||!profile.every(Number.isFinite))
     throw new Error('Shaxsiy ovoz profili ochilmadi.');
+  const sentences=splitSentences(text);
+  if(!sentences.length||sentences.length>16)throw new Error('Matnni 16 tagacha qisqa gap qilib yozing.');
   status('O‘zbekcha ovoz modeli tayyorlanmoqda…');
-  const source=await synthesizeUzbek(text,(i,n)=>status('O‘zbekcha matn o‘qilmoqda: '+i+' / '+n));
-  if(source.seconds>45)throw new Error('Klon ovoz 45 soniyadan oshmasin. Matnni qisqartiring.');
+  const parts=[];
+  const pause=Math.round(.18*rate);
+  let total=0;
+  for(let i=0;i<sentences.length;i++){
+    status('O‘zbekcha matn o‘qilmoqda: '+(i+1)+' / '+sentences.length);
+    const source=await synthesizeUzbek(sentences[i]);
+    const pcm=await decodeMono(source.blob);
+    if(pcm.length<1024)throw new Error('Juda qisqa gapni keyingi gap bilan birlashtiring.');
+    total+=pcm.length+(i?pause:0);
+    if(total>45*rate)throw new Error('Klon ovoz 45 soniyadan oshmasin. Matnni qisqartiring.');
+    parts.push(pcm);
+  }
   status('Klonlash modellari tayyorlanmoqda…');
   const {ort,encoder,converter}=await loadModels();
-  const src=await decodeMono(source.blob);
   const tensor=(data,shape)=>new ort.Tensor('float32',data,shape);
-  const embed=async data=>{
-    const {values,frames}=spec(data,true);
+  // Adapt the OpenVoice multi-segment embedding average to our single Ovoz source speaker.
+  // The owner profile is immutable and remains the target for every sentence.
+  const avg=new Float32Array(256);
+  for(const pcm of parts){
+    const {values,frames}=spec(pcm,true);
     const output=(await encoder.run({spec:tensor(values,[1,frames,bins])}))[encoder.outputNames[0]];
-    return tensor(Float32Array.from(output.data),[1,256,1]);
-  };
-  status('Ovoz tembri moslanmoqda…');
-  const {values,frames}=spec(src);
-  const out=(await converter.run({spec:tensor(values,[1,bins,frames]),noise:tensor(noises(192*frames),[1,192,frames]),src_se:await embed(src),tgt_se:tensor(profile,[1,256,1])}))[converter.outputNames[0]];
-  return {blob:wav(out.data),seconds:out.data.length/rate};
+    for(let j=0;j<256;j++)avg[j]+=output.data[j]/parts.length;
+    output.dispose?.();
+  }
+  const sourceEmbedding=tensor(avg,[1,256,1]);
+  const targetEmbedding=tensor(profile,[1,256,1]);
+  const rendered=[];
+  try{
+    for(let i=0;i<parts.length;i++){
+      status('Baxtiyor ovoziga moslanmoqda: '+(i+1)+' / '+parts.length);
+      const {values,frames}=spec(parts[i]);
+      const output=(await converter.run({
+        spec:tensor(values,[1,bins,frames]),
+        noise:tensor(noises(192*frames),[1,192,frames]),
+        src_se:sourceEmbedding,tgt_se:targetEmbedding
+      }))[converter.outputNames[0]];
+      const pcm=Float32Array.from(output.data);
+      output.dispose?.();
+      const ramp=Math.min(Math.round(.006*rate),Math.floor(pcm.length/2));
+      for(let n=0;n<ramp;n++){
+        const gain=n/ramp;
+        pcm[n]*=gain;pcm[pcm.length-1-n]*=gain;
+      }
+      rendered.push(pcm);
+    }
+  }finally{
+    sourceEmbedding.dispose?.();targetEmbedding.dispose?.();
+  }
+  const joined=new Float32Array(rendered.reduce((n,a)=>n+a.length,0)+pause*(rendered.length-1));
+  let cursor=0;
+  for(const pcm of rendered){joined.set(pcm,cursor);cursor+=pcm.length+pause;}
+  return {blob:wav(joined),seconds:joined.length/rate};
 }

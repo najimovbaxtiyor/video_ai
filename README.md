@@ -5,8 +5,8 @@ HTML va CSS sahnasidan **Baxtiyor ovozida** WebM video tayyorlaydigan shaxsiy mu
 ## Birinchi videoni tayyorlash
 
 1. Chatdagi **shaxsiy Video AI Studio havolasi**ni Chrome yoki Edge’da oching. Vercel so‘rasa, hisobingizga kiring. Muharrirda «Faqat Baxtiyor ovozi ishlatiladi» degan yozuvni tekshiring.
-2. **HTML sahna** bo‘limida **Animatsiyali intro** namunasini tanlang yoki o‘z HTML va CSS kodingizni joylang. **Sahnani yangilash**ni bosing. O‘ng tomonda videoga tushadigan sahna ko‘rinadi.
-3. **O‘qiladigan matn** maydoniga o‘zbekcha matn yozing. Oldin tinglamoqchi bo‘lsangiz, **Baxtiyor ovozini tinglash**ni bosing. Bu qadam majburiy emas: eksport ovozni o‘zi tayyorlaydi.
+2. **HTML sahna** bo‘limida **Animatsiyali intro** namunasini tanlang yoki o‘z HTML va CSS kodingizni joylang. **Sahnani yangilash**ni bosing. O‘ng tomonda videoga tushadigan sahna ko‘rinadi. **3 sahnali video** namunasini tanlab, vaqt chizig‘ini surib sahnalar almashishini tekshiring.
+3. **O‘qiladigan matn** maydoniga o‘zbekcha matn yozing. Oldin tinglamoqchi bo‘lsangiz, **Baxtiyor ovozini tinglash**ni bosing. Bu qadam majburiy emas: eksport ovozni o‘zi tayyorlaydi. Bir nechta gap alohida ishlanadi va ular orasiga qisqa pauza qo‘shiladi.
 4. Ekran nisbati, sifat, FPS va davomiylikni tanlang. Birinchi sinov uchun **1080p, 30 FPS** bilan boshlang. So‘ng kerak bo‘lsa 4K yoki 60 FPS tanlang.
 5. **Video yaratish**ni bosing. Ovoz tayyorlanib, HTML sahna kadrma-kadr yig‘iladi. Agar ovoz tanlangan vaqtdan uzun bo‘lsa, u kesilmasligi uchun video davomiyligi uzayadi.
 6. **Tayyor video** bo‘limida natijani ko‘ring. **WebM yuklab olish** orqali faylni saqlang.
@@ -43,6 +43,30 @@ Quyidagini HTML muharririga joylang. Sarlavha birinchi yarim soniyada sekin payd
 <h1>Bugungi mavzu</h1>
 ```
 
+## Bir video ichida bir nechta HTML sahna
+
+Tayyor **3 sahnali video** namunasida kodni almashtirib ko‘ring. Har sahnani bevosita HTML body ichida yozing:
+
+```html
+<section data-scene data-start="0" data-duration="2.5"
+  style="display:grid;place-items:center;background:#17365b;color:white">
+  <h1>01. Kirish</h1>
+</section>
+<section data-scene data-start="2.5" data-duration="3"
+  style="display:grid;place-items:center;background:#244b42;color:white">
+  <h1>02. Asosiy qism</h1>
+</section>
+```
+
+- **data-start**: sahna qachon boshlanadi, soniyada.
+- **data-duration**: sahna qancha turadi, soniyada.
+- Sahna ichidagi CSS animatsiyasi shu sahna boshlanganidan hisoblanadi. Vaqt chizig‘i va eksport bir xil vaqt belgisidan foydalanadi. Ovoz oxirgi sahnadan uzun bo‘lsa, oxirgi kadr saqlanadi.
+
+### GitHub’dagi qaysi usullar moslashtirildi?
+
+- [HeyGen HyperFrames](https://github.com/heygen-com/hyperframes) (Apache 2.0): HTML elementlarini boshlanish va davomiylik orqali vaqtga bog‘lash g‘oyasi olindi. Bu saytda alohida dastur yozildi: ko‘rish va eksport bitta vaqt chizig‘idan foydalanadi. HyperFrames’ning serverda Chrome va FFmpeg ishlatadigan rendererini ko‘chirmadik; eksport brauzerda WebM bo‘lib qoladi.
+- [MyShell OpenVoice V2](https://github.com/myshell-ai/OpenVoice/blob/main/openvoice/api.py) (MIT): ovoz xususiyatlarini bir nechta bo‘lakdan o‘rtachalash usuli asosida Ovoz modelining gaplari gapma-gap tayyorlanadi va Baxtiyorning bir xil shaxsiy profili bilan o‘giriladi. Boshqa ovoz tanlovi yoki WAV yuklash qo‘shilmadi.
+
 ## Biror narsa ishlamasa
 
 - **«Shaxsiy ovozni ochish…»** yozuvi qolsa, avval Vercel hisobingizga kiring, so‘ng chatdagi to‘liq havolani qayta oching. Oddiy GitHub yoki umumiy domen havolasi ovoz profilini ochmaydi.
@@ -54,6 +78,7 @@ Quyidagini HTML muharririga joylang. Sarlavha birinchi yarim soniyada sekin payd
 
 - **index.html / studio.css / studio.mjs:** muharrir, sahna ko‘rinishi va ovozli eksport oqimi.
 - **templates.mjs:** tayyor HTML sahnalari.
+- **timeline.mjs:** sahnalar qachon ko‘rinishini va harakatini ko‘rish hamda eksportga bir xil qo‘llaydi.
 - **render.mjs:** HTML/CSS kadrlarini chizish, audio trekni qo‘shish va WebM yig‘ish.
 - **profile.mjs / clone.mjs / ovoz.mjs:** shifrlangan shaxsiy profilni ochish, o‘zbekcha talaffuz va Baxtiyor ovozini yaratish.
 

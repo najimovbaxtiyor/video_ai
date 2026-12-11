@@ -1,4 +1,5 @@
-import {intro,title} from './templates.mjs';
+import {intro,title,scenes} from './templates.mjs';
+import {createTimeline} from './timeline.mjs';
 import {safeScene,logicalSize,sceneFrame,renderVideo} from './render.mjs';
 import {hasVoiceKey,openVoiceProfile} from './profile.mjs';
 const $=id=>document.getElementById(id);
@@ -30,12 +31,52 @@ function fit(){
   $('viewport').style.height=Math.floor(h*s)+'px';
   frame.style.transform='scale('+s+')';
 }
-function previewScene(){
+let timeNow=0, playback=0, clock;
+function sceneDuration(){return Math.max(.5,Math.min(60,Number($('duration').value)||8));}
+function seekPreview(t){
+  timeNow=Math.min(sceneDuration(),Math.max(0,t));
+  preview?.timeline?.seek(timeNow);
+  $('seek').max=sceneDuration();
+  $('seek').value=timeNow;
+  $('sceneTime').textContent=timeNow.toFixed(1).replace('.',',')+' / '+sceneDuration()+' s';
+}
+function pausePreview(){
+  if(playback)cancelAnimationFrame(playback);
+  playback=0;$('togglePreview').textContent='▶ Ko‘rish';
+}
+function startPreview(){
+  if(!preview?.timeline)return;
+  pausePreview();
+  if(timeNow>=sceneDuration())seekPreview(0);
+  clock=performance.now()-timeNow*1000;
+  $('togglePreview').textContent='Ⅱ Pauza';
+  const tick=now=>{
+    seekPreview((now-clock)/1000);
+    if(timeNow>=sceneDuration()){pausePreview();return;}
+    playback=requestAnimationFrame(tick);
+  };
+  playback=requestAnimationFrame(tick);
+}
+function previewScene(autoplay=false){
+  pausePreview();
   try{
     const [width,height]=dimensions(),[w,h]=logicalSize(width,height);
     applied=$('code').value;
     const frame=sceneFrame(safeScene(applied),w,h);
-    $('viewport').replaceChildren(frame);preview={frame,w,h};fit();
+    $('togglePreview').disabled=$('seek').disabled=true;
+    frame.addEventListener('load',()=>{
+      if(preview?.frame!==frame||!frame.contentDocument?.body)return;
+      try{
+        preview.timeline=createTimeline(frame.contentDocument);
+        $('timelineInfo').textContent=preview.timeline.sceneCount
+          ? preview.timeline.sceneCount+' ta vaqtli sahna · oxiri '+preview.timeline.end+' s.'
+          : 'Vaqt chizig‘i eksport bilan bir xil ishlaydi.';
+        $('togglePreview').disabled=$('seek').disabled=false;
+        seekPreview(0);
+        if(autoplay)startPreview();
+      }catch(e){$('timelineInfo').textContent=e.message;}
+    },{once:true});
+    preview={frame,w,h};$('viewport').replaceChildren(frame);fit();
     $('previewMeta').textContent=width+' × '+height;
     $('summary').textContent=width+' × '+height+' · '+$('fps').value+' FPS';
   }catch(e){$('exportStatus').textContent=e.message;}
@@ -43,10 +84,15 @@ function previewScene(){
 new ResizeObserver(fit).observe($('monitor'));
 $('template').addEventListener('change',()=>{
   if(!$('template').value)return;
-  $('code').value=$('template').value==='intro'?intro:title;previewScene();
+  $('code').value={intro,title,scenes}[$('template').value];
+  if($('template').value==='scenes')$('duration').value=8;
+  previewScene(true);
 });
-$('apply').onclick=previewScene;
-$('restart').onclick=previewScene;
+$('apply').onclick=()=>previewScene(true);
+$('restart').onclick=()=>{seekPreview(0);startPreview();};
+$('togglePreview').onclick=()=>playback?pausePreview():startPreview();
+$('seek').oninput=()=>{pausePreview();seekPreview(Number($('seek').value));};
+$('duration').addEventListener('change',()=>seekPreview(timeNow));
 for(const k of ['quality','ratio','width','height','fps']){
   $(k).addEventListener('change',()=>{
     $('custom').hidden=$('quality').value!=='custom';
@@ -106,8 +152,10 @@ async function prepareVoice(text,signal){
   say('Baxtiyor ovozi tayyor.');
 }
 function fitDuration(){
-  if(Number($('duration').value)<voiceSeconds+.25)
+  if(Number($('duration').value)<voiceSeconds+.25){
     $('duration').value=Math.ceil((voiceSeconds+.25)*2)/2;
+    seekPreview(timeNow);
+  }
 }
 $('mine').onclick=async()=>{
   if(voiceBusy||renderJob||!personalProfile)return;
@@ -131,7 +179,7 @@ $('export').onclick=async()=>{
     if(code!==applied)previewScene();
     const controller=new AbortController();
     renderJob=controller;updateLocks();prog.hidden=false;prog.value=0;
-    $('audio').pause();
+    $('audio').pause();pausePreview();
     desc.textContent='Baxtiyor ovozi tayyorlanmoqda…';
     await prepareVoice(text,controller.signal);
     controller.signal.throwIfAborted();
@@ -152,4 +200,4 @@ $('export').onclick=async()=>{
   }catch(e){desc.textContent=e.name==='AbortError'?'Eksport to‘xtatildi.':e.message;}
   finally{renderJob=undefined;updateLocks();prog.hidden=true;}
 };
-previewScene();
+previewScene(true);

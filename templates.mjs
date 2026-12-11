@@ -28,3 +28,24 @@ export const title = `<style>
   p{font-size:clamp(18px,3vw,34px)}
 </style>
 <section class="stage"><small>01 / KIRISH</small><h1>Sarlavhani yozing</h1><p>Izoh yoki taglavha</p></section>`;
+
+export const scenes=`<style>
+  body { margin:0; color:#f7faff; font-family:system-ui,sans-serif; background:#101827 }
+  section { display:grid; align-content:center; padding:9vw; }
+  .one { background:radial-gradient(ellipse at 85% 15%,#2b4e8c,transparent 65%),#101827 }
+  .two { background:linear-gradient(140deg,#11464a,#102734) }
+  .three { background:linear-gradient(140deg,#4a255f,#281a36) }
+  small { letter-spacing:.18em; color:#a3fcd6; font-size:clamp(13px,2vw,25px); }
+  h1 { font-size:clamp(34px,8vw,108px); line-height:1; margin:.2em 0; animation:enter .65s both; }
+  p { font-size:clamp(16px,2.8vw,34px); }
+  @keyframes enter { from {opacity:0;transform:translateY(28px)} to {opacity:1;transform:translateY(0)} }
+</style>
+<section class="one" data-scene data-start="0" data-duration="2.5">
+  <small>01 / KIRISH</small><h1>Bugungi mavzu</h1><p>Videoning bosh g‘oyasini yozing.</p>
+</section>
+<section class="two" data-scene data-start="2.5" data-duration="3">
+  <small>02 / ASOSIY QISM</small><h1>Muhim fikr</h1><p>Misol yoki asosiy fikrni ko‘rsating.</p>
+</section>
+<section class="three" data-scene data-start="5.5" data-duration="2.5">
+  <small>03 / YAKUN</small><h1>Xulosa</h1><p>Tomoshabinga bitta aniq fikr qoldiring.</p>
+</section>`;

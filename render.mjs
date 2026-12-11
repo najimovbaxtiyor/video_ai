@@ -1,3 +1,4 @@
+import {createTimeline} from './timeline.mjs';
 const htmlImageURL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/+esm';
 const muxURL='https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/+esm';
 
@@ -84,9 +85,8 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     if(!doc?.body)throw new Error('HTML sahna o‘qilmadi.');
     await doc.fonts.ready;
     await waitFrame();
-    doc.body.getBoundingClientRect();
-    const motions=doc.getAnimations();
-    for(const animation of motions){animation.pause();animation.currentTime=0;}
+    const timeline=createTimeline(doc);
+    timeline.seek(0);
     await waitFrame();
     const canvas=document.createElement('canvas');
     canvas.width=width;canvas.height=height;
@@ -110,8 +110,8 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
     let renderedImage;
     for(let n=0;n<frames;n++){
       signal.throwIfAborted();
-      if(n===0||motions.length){
-        for(const animation of motions)animation.currentTime=n*1000/fps;
+      const changed=timeline.seek(n/fps);
+      if(n===0||changed){
         doc.body.getBoundingClientRect();
         renderedImage=await sceneImage(await htmlImage.toSvg(doc.body,{
           width:w,height:h,skipFonts:true,filter:node=>!['STYLE','LINK','SCRIPT'].includes(node.tagName)

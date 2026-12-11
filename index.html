@@ -18,7 +18,7 @@
   <div class="workspace">
     <div class="controls">
       <section class="card code-card" aria-labelledby="sceneTitle">
-        <div class="row section-head"><div class="row left"><span class="step">01</span><h2 id="sceneTitle">HTML sahna</h2></div><select id="template" aria-label="HTML namuna"><option value="">Namuna tanlang</option><option value="intro">Animatsiyali intro</option><option value="title">Sarlavha sahnasi</option></select></div>
+        <div class="row section-head"><div class="row left"><span class="step">01</span><h2 id="sceneTitle">HTML sahna</h2></div><select id="template" aria-label="HTML namuna"><option value="">Namuna tanlang</option><option value="intro">Animatsiyali intro</option><option value="title">Sarlavha sahnasi</option><option value="scenes">3 sahnali video</option></select></div>
         <label class="sr" for="code">HTML va CSS kodi</label>
         <textarea id="code" class="code" spellcheck="false" maxlength="1200000" aria-describedby="sceneNotes"></textarea>
         <div class="row foot"><button id="apply" class="soft">Sahnani yangilash</button><span id="sceneNotes">HTML + CSS · JavaScript ishlatilmaydi</span></div>
@@ -37,7 +37,9 @@
       <section class="card preview-card" aria-labelledby="previewTitle">
         <div class="row section-head"><div class="row left"><span class="live-dot"></span><h2 id="previewTitle">Sahna ko‘rinishi</h2></div><span id="previewMeta" class="tag">16:9 · 1080p</span></div>
         <div class="monitor" id="monitor"><div id="viewport" class="viewport"></div></div>
-        <div class="row foot"><button id="restart" class="soft">↺ Animatsiyani boshidan</button><p class="tiny">Eksportda aynan shu sahna ishlatiladi.</p></div>
+        <div class="row foot timeline-controls"><button id="togglePreview" class="soft" disabled>▶ Ko‘rish</button><button id="restart" class="soft">↺ Boshidan</button><output id="sceneTime">0,0 s</output></div>
+        <label for="seek" class="sr">Vaqt chizig‘ida siljitish</label><input id="seek" type="range" min="0" max="8" value="0" step="0.02" disabled>
+        <p id="timelineInfo" class="tiny">Vaqt chizig‘i eksport bilan bir xil ishlaydi.</p>
       </section>
       <section class="card" aria-labelledby="exportTitle">
         <div class="row left section-head"><span class="step">03</span><h2 id="exportTitle">Video eksporti</h2></div>
