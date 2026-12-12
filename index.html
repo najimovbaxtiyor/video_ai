@@ -53,11 +53,12 @@
           <label for="duration">Davomiylik (soniya)<input id="duration" type="number" min="0.5" max="60" step="0.5" value="8"></label>
         </div>
         <div class="settings custom" id="custom" hidden><label for="width">Eni (px)<input id="width" type="number" min="256" max="3840" step="2" value="1024"></label><label for="height">Bo‘yi (px)<input id="height" type="number" min="256" max="3840" step="2" value="720"></label></div>
+        <label class="caption-option" for="burnCaptions"><input id="burnCaptions" type="checkbox" aria-describedby="burnHint"><span>Subtitrni videoga yozish<small id="burnHint">Yoqilsa, matn yuklab olingan videoda ham o‘chmaydi.</small></span></label>
         <div class="row foot export"><div><strong id="summary">1920 × 1080 · 30 FPS</strong><p id="codecInfo" class="tiny">MP4 · Chrome yoki Edge tavsiya etiladi</p></div><div class="row buttons"><button id="export" class="primary" disabled>Video yaratish</button><button id="diskExport" class="soft" hidden disabled>WebM’ni diskka yozish</button></div><button id="cancel" class="soft" hidden>To‘xtatish</button></div>
         <progress id="progress" max="1" value="0" hidden></progress>
         <p id="exportStatus" class="tiny" role="status"></p><p id="exportMetrics" class="tiny" hidden></p>
       </section>
-      <section id="result" class="card preview-card" hidden><div class="row section-head"><h2>Tayyor video</h2><div class="row"><a id="downloadSrt" class="soft file-link" download="video-ai.srt">↓ SRT subtitr</a><a id="download" class="primary">↓ Video yuklab olish</a></div></div><video id="video" controls playsinline preload="metadata"></video><p class="tiny">Subtitrni pleyerda yoqish yoki SRT faylini alohida yuklab olish mumkin.</p></section>
+      <section id="result" class="card preview-card" hidden><div class="row section-head"><h2>Tayyor video</h2><div class="row"><a id="downloadSrt" class="soft file-link" download="video-ai.srt">↓ SRT subtitr</a><a id="download" class="primary">↓ Video yuklab olish</a></div></div><video id="video" controls playsinline preload="metadata"></video><p id="resultCaptionHint" class="tiny"></p></section>
     </div>
   </div>
   <footer>Video AI Studio <span>HTML + CSS · mahalliy eksport</span></footer>

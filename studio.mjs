@@ -130,6 +130,7 @@ function updateLocks(){
   $('speech').readOnly=voiceBusy||working;
   $('volume').disabled=working;
   $('format').disabled=working;
+  $('burnCaptions').disabled=working;
   $('cancel').hidden=!working;
   $('diskExport').disabled=$('export').disabled;
   for(const id of ['saveProject','openProject'])$(id).disabled=working||voiceBusy;
@@ -180,7 +181,7 @@ async function exportVideo(directDisk=false){
   if(renderJob||voiceBusy||!personalProfile)return;
   const desc=$('exportStatus'), prog=$('progress');
   try{
-    const initial=settings();
+    const initial=settings(), burn=$('burnCaptions').checked;
     const text=narration();
     if(!$('code').value.trim())throw new Error('Avval HTML sahna yozing.');
     const code=$('code').value;
@@ -200,16 +201,23 @@ async function exportVideo(directDisk=false){
     const config=settings();if(fileHandle)config.format='webm';
     desc.textContent='Eksport tayyorlanmoqda… 4K eksport vaqt olishi mumkin.';
     const blob=await renderVideo({...config,code,audio:voiceBlob,gain:Number($('volume').value)/100,signal:controller.signal,
-      fileHandle,progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;},
+      fileHandle,burnCues:burn?voiceCues:[],progress:(value,n,total)=>{prog.value=value;desc.textContent='Kadrlar: '+n+' / '+total;},
       status:message=>{desc.textContent=message;}
     });
     for(const url of [videoUrl,srtUrl,vttUrl])if(url)URL.revokeObjectURL(url);
     videoUrl=URL.createObjectURL(blob);
     const {srt,vtt}=subtitleFiles(voiceCues);
-    srtUrl=URL.createObjectURL(srt);vttUrl=URL.createObjectURL(vtt);
-    const track=document.createElement('track');
-    track.kind='subtitles';track.label='O‘zbekcha';track.srclang='uz';track.src=vttUrl;
-    $('video').replaceChildren(track);
+    srtUrl=URL.createObjectURL(srt);
+    $('video').replaceChildren();
+    if(!burn){
+      vttUrl=URL.createObjectURL(vtt);
+      const track=document.createElement('track');
+      track.kind='subtitles';track.label='O‘zbekcha';track.srclang='uz';track.src=vttUrl;
+      $('video').append(track);
+    }else vttUrl=undefined;
+    $('resultCaptionHint').textContent=burn
+      ? 'Subtitr videoning ichiga yozildi. SRT faylini ham alohida yuklash mumkin.'
+      : 'Subtitrni pleyerda yoqish yoki SRT faylini alohida yuklab olish mumkin.';
     $('video').src=videoUrl;
     const filename='video-ai-'+config.width+'x'+config.height+'-'+config.fps+'fps';
     $('download').href=videoUrl;
@@ -230,7 +238,7 @@ $('diskExport').onclick=()=>exportVideo(true);
 const projectControls=['ratio','quality','format','fps','duration','width','height','volume'];
 const projectNumbers=new Set(['fps','duration','width','height','volume']);
 function projectSettings(){
-  return Object.fromEntries(projectControls.map(k=>[k,projectNumbers.has(k)?Number($(k).value):$(k).value]));
+  return {...Object.fromEntries(projectControls.map(k=>[k,projectNumbers.has(k)?Number($(k).value):$(k).value])),burnCaptions:$('burnCaptions').checked};
 }
 $('saveProject').onclick=()=>{
   try{
@@ -250,6 +258,7 @@ $('projectFile').onchange=async()=>{
     if(renderJob||voiceBusy)return;
     $('code').value=project.html;$('speech').value=project.narration;
     for(const id of projectControls)$(id).value=project.settings[id];
+    $('burnCaptions').checked=project.settings.burnCaptions===true;
     $('template').value='';
     $('custom').hidden=$('quality').value!=='custom';$('ratio').disabled=!$('custom').hidden;
     $('volume').oninput();$('format').onchange();setAudio(null);

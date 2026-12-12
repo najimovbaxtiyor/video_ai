@@ -1,5 +1,11 @@
 # O‘zgarishlar
 
+## 2026-12-12 · Videoga yoziladigan subtitr
+
+- Ovozga mos subtitrni video tasvirining ichiga yozish ixtiyoriy.
+- Uzun gaplar ikki qatorli qismlarga ajraladi; alohida SRT qoladi.
+- Sozlama loyiha faylida saqlanadi; eski loyiha fayllari ochiladi.
+
 ## 2026-12-12 · HTML uchun tayyor animatsiyalar
 
 - Fade, rise, slide va zoom kirish effektlari; boshlanishi va davomiyligi soniyada.

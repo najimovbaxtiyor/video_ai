@@ -8,12 +8,14 @@ Vercel: statik HTML, CSS va JavaScript
   ├─ Matn → Ovoz TTS → OpenVoice + shaxsiy profil → WAV va gap vaqtlari
   └─ Kadrlar + WAV → Mediabunny/WebCodecs → WebM yoki MP4
                                           └─ zarur bo‘lsa brauzer FFmpeg → MP4
-     Gap vaqtlari → SRT / pleyerdagi WebVTT
+     Gap vaqtlari → SRT / pleyerdagi WebVTT / ixtiyoriy kadrga yozish
      Ixtiyoriy WebM → StreamTarget → lokal disk
      HTML + matn + sozlamalar ↔ loyiha JSON v1
 ```
 
 4K render, model va kodlash Vercel funksiyasida emas, brauzerda. Maxfiy profil shifrlangan holda deployda saqlanadi; kalit va asl ovoz GitHub’ga kiritilmaydi. Tayyor animatsiyalar (`data-motion`) ilova tomonidan [Web Animations API](https://developer.mozilla.org/en-US/docs/Web/API/Element/animate) orqali yaratiladi va odatiy CSS animatsiyalari bilan bitta sahna soatida ishlaydi. JavaScript sahnalari hozirgi iframe’da ishga tushmaydi. Bu foydalanuvchi kodini asosiy sayt va shaxsiy kalitdan ajratadi.
+
+**Doimiy subtitr:** `burn-captions.mjs` matnni [`measureText`](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/measureText) bilan joylaydi va kadrga [`fillText`](https://developer.mozilla.org/en-US/docs/Web/API/CanvasRenderingContext2D/fillText) bilan yozadi. Matn almashsa, HTML qayta suratga olinmaydi: tayyor sahna kadri ustidan yangidan chiziladi.
 
 **MP4:** brauzer H.264 va AAC’ni kodlasa bevosita ishlatiladi. Aks holda 1080p gacha lokal WASM FFmpeg yo‘li sinab ko‘riladi. 2K/4K’da brauzer uchun og‘ir bo‘lsa WebM oling va `scripts/webm-to-mp4.py` orqali kompyuterda H.264/AAC’ga aylantiring.
 

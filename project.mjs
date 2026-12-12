@@ -12,12 +12,13 @@ export function validateProject(project){
       ||!Number.isFinite(p.duration)||p.duration<.5||p.duration>60
       ||![p.width,p.height].every(n=>Number.isInteger(n)&&n>=256&&n<=3840&&n%2===0)
       ||(p.quality==='custom'&&p.width*p.height>3840*2160)
+      ||(p.burnCaptions!==undefined&&typeof p.burnCaptions!=='boolean')
       ||!Number.isInteger(p.volume)||p.volume<10||p.volume>150)
     throw new Error('Loyiha eksport sozlamalari xato.');
   const {ratio,quality,format,fps,duration,width,height,volume}=p;
   // Whitelist the portable fields. Never serialize profile, tokens, audio, or the current URL.
   return {schema,version:1,html:project.html,narration:project.narration,
-    settings:{ratio,quality,format,fps,duration,width,height,volume}};
+    settings:{ratio,quality,format,fps,duration,width,height,volume,...(p.burnCaptions===true?{burnCaptions:true}:{})}};
 }
 export function encodeProject(html,narration,settings){
   const clean=validateProject({schema,version:1,html,narration,settings});

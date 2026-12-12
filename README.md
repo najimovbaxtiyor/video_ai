@@ -11,6 +11,12 @@ HTML va CSS sahnasidan **Baxtiyor ovozida** MP4 yoki WebM video tayyorlaydigan s
 5. **Video yaratish**ni bosing. Ovoz tayyorlanib, HTML sahna kadrma-kadr yig‘iladi. Agar ovoz tanlangan vaqtdan uzun bo‘lsa, u kesilmasligi uchun video davomiyligi uzayadi.
 6. **Tayyor video** bo‘limida natijani ko‘ring. **Video yuklab olish** orqali faylni saqlang. **SRT subtitr** tugmasi o‘qilgan gaplarning vaqti bo‘yicha alohida fayl beradi.
 
+### Subtitrni videoga yozish
+
+**Video eksporti → Subtitrni videoga yozish**ni belgilang. Matn tasvirning o‘ziga tushadi va faylni boshqa pleyerda ochganda ham ko‘rinadi. Videoga yozilgan subtitrni keyin o‘chirib bo‘lmaydi. O‘chirish/yoqish kerak bo‘lsa, belgini olib tashlang va alohida **SRT subtitr** faylidan foydalaning.
+
+Subtitr gapning ovozdagi vaqtiga bog‘langan. Uzun gap ikki qatorli bo‘laklarga ajraladi; bo‘laklar vaqti matn uzunligiga qarab taxminiy taqsimlanadi, so‘zma-so‘z sinxron emas. Yozilgan subtitr tayyor videoda ko‘rinadi; HTML sahna ko‘rinishida emas. Belgilangan sozlama loyiha JSON’ida saqlanadi.
+
 ### Katta video va loyiha fayli
 
 - Katta video uchun Chrome yoki Edge’da **WebM’ni diskka yozish**ni bosing va fayl saqlanadigan joyni tanlang. Video yozilish davomida diskka uzatiladi. Bu butun chiqish faylini RAM’da yig‘ishning oldini oladi, lekin ovoz modeli va kadrlar baribir xotira ishlatadi. Disk rejimi faqat WebM; oddiy MP4 eksporti saqlangan.

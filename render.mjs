@@ -1,5 +1,6 @@
 import {createDiskTarget} from './disk.mjs';
 import {createTimeline} from './timeline.mjs';
+import {createCaptionPainter} from './burn-captions.mjs';
 const htmlImageURL='https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/+esm';
 const muxURL='https://cdn.jsdelivr.net/npm/mediabunny@1.66.7/+esm';
 
@@ -64,7 +65,7 @@ async function usableAudio(blob,gain,duration){
   source.start();
   return audioContext.startRendering();
 }
-export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress,format='webm',status=()=>{},fileHandle=null}){
+export async function renderVideo({code,width,height,fps,duration,audio,gain,signal,progress,format='webm',status=()=>{},fileHandle=null,burnCues=[]}){
   if(!globalThis.VideoEncoder||!globalThis.VideoFrame)throw new Error('Video eksporti uchun Chrome yoki Edge’ning yangi versiyasini oching.');
   const [htmlImage,mux]=await Promise.all([import(htmlImageURL),import(muxURL)]);
   signal.throwIfAborted();
@@ -116,17 +117,24 @@ export async function renderVideo({code,width,height,fps,duration,audio,gain,sig
       audioJob=audioSource.add(audioBuffer).then(()=>audioSource.close());
       audioJob.catch(()=>{});
     }
-    let renderedImage;
+    const captions=burnCues.length?createCaptionPainter(ctx,burnCues,width,height):null;
+    let renderedImage, lastCaption=null;
     for(let n=0;n<frames;n++){
       signal.throwIfAborted();
-      const changed=timeline.seek(n/fps);
-      if(n===0||changed){
+      const time=n/fps;
+      const sceneChanged=timeline.seek(time);
+      const caption=captions?.at(time)??null;
+      if(n===0||sceneChanged){
         doc.body.getBoundingClientRect();
         renderedImage=await sceneImage(await htmlImage.toSvg(doc.body,{
           width:w,height:h,skipFonts:true,filter:node=>!['STYLE','LINK','SCRIPT'].includes(node.tagName)
         }));
+      }
+      if(n===0||sceneChanged||caption!==lastCaption){
         ctx.fillStyle='#111827';ctx.fillRect(0,0,width,height);
         ctx.drawImage(renderedImage,0,0,width,height);
+        if(caption)captions.draw(caption);
+        lastCaption=caption;
       }
       await source.add(n/fps,1/fps,n===0?{keyFrame:true}:undefined);
       if(n===frames-1||n%Math.max(1,Math.round(fps/5))===0){
