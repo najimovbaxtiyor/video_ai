@@ -1,5 +1,7 @@
 // Declarative data-start / data-duration timing inspired by HeyGen HyperFrames.
 // No upstream renderer code is copied; preview and export share this DOM clock.
+import {addMotionPresets} from './motion.mjs';
+
 export function createTimeline(doc){
   const scenes=[...doc.body.children].filter(node=>node.hasAttribute('data-scene')||(
     node.hasAttribute('data-start')&&node.hasAttribute('data-duration')
@@ -15,7 +17,9 @@ export function createTimeline(doc){
     return {node,start,end:start+duration,initial:node.style.getPropertyValue('opacity'),priority:node.style.getPropertyPriority('opacity'),active:null};
   });
   doc.body.getBoundingClientRect();
-  const animations=doc.getAnimations().map(animation=>{
+  const existing=doc.getAnimations();
+  const presets=addMotionPresets(doc);
+  const animations=[...existing,...presets].map(animation=>{
     const subject=animation.effect?.target;
     const element=subject?.nodeType===1?subject:subject?.element;
     const scene=scenes.find(s=>element&&s.node.contains(element));
@@ -45,5 +49,5 @@ export function createTimeline(doc){
     last=time;
     return changed;
   }
-  return {seek,sceneCount:scenes.length,end};
+  return {seek,sceneCount:scenes.length,motionCount:presets.length,end};
 }

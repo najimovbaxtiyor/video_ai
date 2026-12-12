@@ -49,3 +49,26 @@ export const scenes=`<style>
 <section class="three" data-scene data-start="5.5" data-duration="2.5">
   <small>03 / YAKUN</small><h1>Xulosa</h1><p>Tomoshabinga bitta aniq fikr qoldiring.</p>
 </section>`;
+
+// This example uses only declarative presets, no custom scene animation CSS.
+export const motion = `<style>
+  body { margin:0; font-family:system-ui,sans-serif; background:#111827; color:#f8fafc }
+  section { display:grid; align-content:center; gap:1.4vw; padding:8vw; overflow:hidden }
+  .first { background:radial-gradient(ellipse at 85% 25%,#194a56,transparent 64%),#0d1f29 }
+  .second { background:linear-gradient(145deg,#221940,#4b2660) }
+  small { color:#a7f5d6; letter-spacing:.17em; font-size:clamp(12px,2vw,27px) }
+  h1 { font-size:clamp(35px,8vw,105px); line-height:.98; margin:0; letter-spacing:-.045em }
+  p { font-size:clamp(16px,2.7vw,36px); margin:0; color:#e0e8f8 }
+  i { display:block; background:#a7f5d6; width:16vw; height:6px; border-radius:4px }
+</style>
+<section class="first" data-scene data-start="0" data-duration="4">
+  <small data-motion="fade">01 / KIRISH</small>
+  <h1 data-motion="rise" data-motion-start=".2">Sarlavha shu yerda</h1>
+  <p data-motion="slide" data-motion-start=".55">Birinchi fikrni bitta jumlada yozing.</p>
+  <i data-motion="zoom" data-motion-start=".75" aria-hidden="true"></i>
+</section>
+<section class="second" data-scene data-start="4" data-duration="4">
+  <small data-motion="fade">02 / XULOSA</small>
+  <h1 data-motion="zoom" data-motion-start=".25" data-motion-duration=".85">Asosiy xulosa</h1>
+  <p data-motion="rise" data-motion-start=".7">Tomoshabinga esda qoladigan fikr qoldiring.</p>
+</section>`;

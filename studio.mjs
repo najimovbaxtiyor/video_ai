@@ -1,4 +1,4 @@
-import {intro,title,scenes} from './templates.mjs';
+import {intro,title,scenes,motion} from './templates.mjs';
 import {createTimeline} from './timeline.mjs';
 import {subtitleFiles} from './captions.mjs';
 import {diskAvailable,chooseWebmFile} from './disk.mjs';
@@ -71,9 +71,11 @@ function previewScene(autoplay=false){
       if(preview?.frame!==frame||!frame.contentDocument?.body)return;
       try{
         preview.timeline=createTimeline(frame.contentDocument);
-        $('timelineInfo').textContent=preview.timeline.sceneCount
-          ? preview.timeline.sceneCount+' ta vaqtli sahna · oxiri '+preview.timeline.end+' s.'
-          : 'Vaqt chizig‘i eksport bilan bir xil ishlaydi.';
+        const {sceneCount,motionCount,end}=preview.timeline;
+        $('timelineInfo').textContent=[
+          sceneCount ? sceneCount+' ta sahna · oxiri '+end+' s' : '',
+          motionCount ? motionCount+' ta tayyor effekt' : '',
+        ].filter(Boolean).join(' · ') || 'Vaqt chizig‘i eksport bilan bir xil ishlaydi.';
         $('togglePreview').disabled=$('seek').disabled=false;
         seekPreview(0);
         if(autoplay)startPreview();
@@ -87,8 +89,8 @@ function previewScene(autoplay=false){
 new ResizeObserver(fit).observe($('monitor'));
 $('template').addEventListener('change',()=>{
   if(!$('template').value)return;
-  $('code').value={intro,title,scenes}[$('template').value];
-  if($('template').value==='scenes')$('duration').value=8;
+  $('code').value={intro,title,scenes,motion}[$('template').value];
+  if(['scenes','motion'].includes($('template').value))$('duration').value=8;
   previewScene(true);
 });
 $('apply').onclick=()=>previewScene(true);

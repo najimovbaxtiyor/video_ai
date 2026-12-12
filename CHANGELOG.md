@@ -1,5 +1,11 @@
 # O‘zgarishlar
 
+## 2026-12-12 · HTML uchun tayyor animatsiyalar
+
+- Fade, rise, slide va zoom kirish effektlari; boshlanishi va davomiyligi soniyada.
+- Ikki sahnali «Tayyor animatsiyalar» namunasi va muharrirda qisqa qo‘llanma.
+- Ko‘rish va eksport bir xil sahna vaqtini ishlatadi. Ovoz oqimi o‘zgarmadi.
+
 ## 2026-12-11 · Diskka eksport va saqlanadigan loyiha
 
 - WebM’ni Chrome/Edge fayl tizimiga oqimli yozish; to‘xtatilgan eksport avvalgi fayl ustiga yozilmaydi.

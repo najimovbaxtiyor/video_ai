@@ -37,6 +37,19 @@ py scripts/webm-to-mp4.py video-ai.webm
 
 Buning uchun [FFmpeg](https://ffmpeg.org/download.html) o‘rnatilgan va PATH’da bo‘lishi kerak. Fayllar kompyuterdan chiqmaydi.
 
+### Tayyor animatsiyalar
+
+**HTML sahna → Tayyor animatsiyalar** namunasida ikkita sahna va to‘rtta effekt bor. O‘z HTML kodingizdagi elementga quyidagicha qo‘shing:
+
+```html
+<h1 data-motion="rise" data-motion-start="0.3" data-motion-duration="0.8">Bugungi mavzu</h1>
+```
+
+- `fade`: asta ko‘rinish. `rise`: pastdan ko‘tarilish. `slide`: chapdan kirish. `zoom`: kichikdan kattalashish.
+- `data-motion-start`: sahna boshidan necha soniya kutish (standart 0). Masalan, sahna 4-soniyada boshlansa, yuqoridagi sarlavha 4.3-soniyada harakatga tushadi.
+- `data-motion-duration`: animatsiya qancha davom etishi (standart 0.6 soniya, eng kami 0.05). Boshlanish va davomiylik yig‘indisi 60 soniyadan oshmasin.
+- Ko‘rinish va eksport bir xil vaqtni ishlatadi. CSS animatsiyalari ham ishlaydi; bir elementning aynan bir xususiyatiga ikkala usulni birga qo‘llamang. Sahna JavaScript’i ishga tushmaydi.
+
 ### Sinab ko‘rish uchun HTML
 
 Quyidagini HTML muharririga joylang. Sarlavha birinchi yarim soniyada sekin paydo bo‘ladi.
@@ -92,6 +105,7 @@ Tayyor **3 sahnali video** namunasida kodni almashtirib ko‘ring. Har sahnani b
 
 - **index.html / studio.css / studio.mjs:** muharrir, sahna ko‘rinishi va ovozli eksport oqimi.
 - **templates.mjs:** tayyor HTML sahnalari.
+- **motion.mjs:** HTML atributlaridan tayyor kirish effektlarini yaratadi.
 - **timeline.mjs:** sahnalar qachon ko‘rinishini va harakatini ko‘rish hamda eksportga bir xil qo‘llaydi.
 - **render.mjs:** HTML/CSS kadrlarini chizish, audio trekni qo‘shish va MP4 yoki WebM yig‘ish.
 - **profile.mjs / clone.mjs / ovoz.mjs:** shifrlangan shaxsiy profilni ochish, o‘zbekcha talaffuz va Baxtiyor ovozini yaratish.
